@@ -1,8 +1,8 @@
 ---
 name: agents-composer
-description: Build or revise an AGENTS.md for Codex or Dot by asking the user a few multiple-choice questions and assembling tested rule fragments from this skill's catalog. Use when the user wants to set up, generate, slim down, or migrate their AGENTS.md or custom instructions (for example after moving to GPT-6.2), or to draft an authorization grant for Dot.
+description: Build or revise an AGENTS.md for Codex or Dot by asking the user a few multiple-choice questions and assembling evidence-labeled rule fragments from this skill's catalog. Use when the user wants to set up, generate, slim down, or migrate their AGENTS.md or custom instructions (for example after moving to GPT-6.2), or to draft an authorization grant for Dot.
 metadata:
-  short-description: Compose AGENTS.md from tested fragments
+  short-description: Compose AGENTS.md from evidence-labeled fragments
 ---
 
 # AGENTS Composer

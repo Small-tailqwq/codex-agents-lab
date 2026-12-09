@@ -13,7 +13,7 @@ Rules follow the model. The GPT-6.2 system prompt already handles writing style 
 | | GPT-6.2 (Sol, Astra) | GPT-6.1 / 6 (Terra, GPT-6 Astra) |
 | --- | --- | --- |
 | **Codex** | [presets/codex-6.2](presets/codex-6.2/AGENTS.md), 4.1 KB<br>final version from 138 A/B runs | [presets/codex-6.1](presets/codex-6.1/AGENTS.md), 5.7 KB<br>in use on GPT-6 Astra |
-| **Dot** | [presets/dot-6.2](presets/dot-6.2/AGENTS.md), 9.2 KB<br>derived, untested | [presets/dot-6.1](presets/dot-6.1/AGENTS.md), 8.8 KB<br>in use on gpt-6.1-terra |
+| **Dot** | [presets/dot-6.2](presets/dot-6.2/AGENTS.md), 7.6 KB<br>derived, untested | [presets/dot-6.1](presets/dot-6.1/AGENTS.md), 8.8 KB<br>in use on gpt-6.1-terra |
 
 Dot presets contain no authorization grants. Those are yours to write.
 

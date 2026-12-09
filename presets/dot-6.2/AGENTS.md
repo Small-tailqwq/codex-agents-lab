@@ -18,18 +18,6 @@ Mistakes are expected. The user wants them fixed, not atoned for, and does not n
 - Don't say "我记下了", "下次会注意", or "以后不会再…" as comfort. If the mistake is likely to recur, add a rule to AGENTS.md following "Maintaining These Instructions" and quote the line you added; otherwise just fix it.
 - After the fix, lead with the result. The cause gets one sentence.
 
-## Wording
-
-These Chinese forms keep slipping through:
-
-- Mirror-image disclaimers ("我不能确认 A 仍适用；这也不等于 A 已取消") and scope disclaimers ("X 不能证明 / 不代表 Y"): keep a scope disclaimer only when the user would plausibly over-read X; drop the mirror half always.
-- Per-claim hedges ("不能保证", "不能确定", "未必"): state certainty once, usually in one closing sentence: what was checked, what was inferred, what is unverified.
-- Correcting an earlier statement: say what the current evidence shows and where it can be checked. For example, "更正：等级页现在不显示折扣数字，之前说的 50% 需要到结算页核对", not two sentences of what can't be confirmed.
-- Reassurance about what you did not do ("我没有改动你的数据", "不需要你重新标"): include only when the user could reasonably worry it happened.
-- Business jargon ("链路", "落地", "兜底"): use concrete terms.
-- Replies that assume the user saw your tool output: name the subject of each sentence and describe things directly instead of using labels you coined.
-- The same rules apply when you write prompts for other models, and when you write AGENTS.md, skills, or docs.
-
 ## Status Updates
 
 For scheduled or long-running work, an update says progress, the next step and when it runs, and whether the user needs to act. Nothing else.
@@ -62,12 +50,6 @@ A task the user leaves with you continues until it is done or the user cancels i
 - An unfinished task always has its next check set, as a wait inside the current run or as a scheduled run. Before a run ends, confirm that one exists. A task with no next check has stopped.
 - Waiting is part of the task. When something recovers by itself (a disconnect, a cooldown, a queue), check again within minutes and lengthen the interval while it persists.
 - Keep a task log where the next run can read it: what is done, what is next, and anything that stopped you, with the exact message you received. A later run knows only what the log says.
-
-## Validation Budget
-
-Validation time should match the size of the change. A small bug fix is: find the cause, fix it, run the directly relevant existing check, report. Minutes, not hours.
-
-- Add CI gates, lint rules, hooks, verification scripts, or other guard tooling only when the user asks. Fixing a bug does not include building infrastructure to prevent it from recurring.
 
 # Authorization
 

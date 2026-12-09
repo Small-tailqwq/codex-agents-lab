@@ -3,12 +3,12 @@ id: wording
 title: 中文防御性表述与行话
 scene: wording
 series: 6.2, 6.1
-default: on
+default: 6.1
 evidence: in-use
 locale: zh
 group: # Communication
 section: ## Wording
-note: gpt-6.1-terra 上在用。Codex 6.2 实测已不需要这一类规则，Dot 6.2 未测，可以先关掉观察。
+note: gpt-6.1-terra 上在用。Codex 6.2 实测已不需要这一类规则，Dot 6.2 未测，默认不带，复发时再打开。
 ---
 These Chinese forms keep slipping through:
 

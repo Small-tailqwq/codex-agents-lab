@@ -3,11 +3,11 @@ id: validation-budget
 title: 验证时间与改动相称
 scene: work
 series: 6.2, 6.1
-default: on
+default: 6.1
 evidence: in-use
 group: # Action
 section: ## Validation Budget
-note: gpt-6.1-terra 上在用。Codex 6.2 在小任务上实测已不需要，Dot 6.2 未测。
+note: gpt-6.1-terra 上在用。Codex 6.2 在小任务上实测已不需要，Dot 6.2 未测，默认不带，复发时再打开。
 ---
 Validation time should match the size of the change. A small bug fix is: find the cause, fix it, run the directly relevant existing check, report. Minutes, not hours.
 

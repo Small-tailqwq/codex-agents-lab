@@ -11,7 +11,7 @@
 | | GPT-6.2（Sol、Astra） | GPT-6.1 / 6（Terra、GPT-6 Astra） |
 | --- | --- | --- |
 | **Codex** | [presets/codex-6.2](presets/codex-6.2/AGENTS.md)，4.1 KB<br>对照实验定稿，138 次运行 | [presets/codex-6.1](presets/codex-6.1/AGENTS.md)，5.7 KB<br>GPT-6 Astra 上的现行版 |
-| **Dot** | [presets/dot-6.2](presets/dot-6.2/AGENTS.md)，9.2 KB<br>推导，未实测 | [presets/dot-6.1](presets/dot-6.1/AGENTS.md)，8.8 KB<br>gpt-6.1-terra 上在用 |
+| **Dot** | [presets/dot-6.2](presets/dot-6.2/AGENTS.md)，7.6 KB<br>推导，未实测 | [presets/dot-6.1](presets/dot-6.1/AGENTS.md)，8.8 KB<br>gpt-6.1-terra 上在用 |
 
 预设是全量版。Dot 的预设不带授权场景，放多大的权只能由你自己写。
 
