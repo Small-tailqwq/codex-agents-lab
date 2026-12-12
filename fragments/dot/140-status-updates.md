@@ -2,7 +2,7 @@
 id: status-updates
 title: 进度汇报与提醒节奏
 scene: away
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: in-use
 group: # Communication

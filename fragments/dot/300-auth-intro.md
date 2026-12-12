@@ -2,7 +2,7 @@
 id: auth-intro
 title: 授权一节的性质
 scene: auth
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: in-use
 with: auth-defaults, kind:grant

@@ -2,7 +2,7 @@
 id: grant-github-bot
 title: 示例：专用的 GitHub 机器人账号
 scene: auth
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: off
 evidence: in-use
 kind: grant

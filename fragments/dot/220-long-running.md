@@ -2,7 +2,7 @@
 id: long-running
 title: 长任务：下一次检查与任务日志
 scene: away
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: in-use
 group: # Action

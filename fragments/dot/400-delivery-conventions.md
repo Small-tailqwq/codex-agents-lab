@@ -2,7 +2,7 @@
 id: delivery-conventions
 title: 跟随仓库惯例
 scene: git
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: preference
 group: # Delivery

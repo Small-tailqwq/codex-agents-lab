@@ -2,7 +2,7 @@
 id: bulk-delegation
 title: 批量文字工作委派给 gpt-6.1-terra 子代理
 scene: bulk
-series: 6.2
+series: 6.3, 6.2
 default: off
 evidence: derived
 group: # Global Agent Rules

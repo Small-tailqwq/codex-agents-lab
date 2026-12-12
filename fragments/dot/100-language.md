@@ -2,7 +2,7 @@
 id: language
 title: 对话语言
 scene: base
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: preference
 group: # Communication

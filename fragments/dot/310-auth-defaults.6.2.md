@@ -2,7 +2,7 @@
 id: auth-defaults
 title: 默认边界：哪些直接做，哪些先问
 scene: auth
-series: 6.2
+series: 6.3, 6.2
 default: on
 evidence: derived
 group: # Authorization

@@ -1,6 +1,11 @@
 globalThis.AGENTS_CATALOG = {
  "series": [
   {
+   "id": "6.3",
+   "label": "GPT-6.3",
+   "models": "Astra"
+  },
+  {
    "id": "6.2",
    "label": "GPT-6.2",
    "models": "Sol · Astra"
@@ -28,6 +33,7 @@ globalThis.AGENTS_CATALOG = {
    "label": "Codex",
    "install": "~/.codex/AGENTS.md",
    "status": {
+    "6.3": "对照实验定稿，2026-12-12，126 次运行",
     "6.2": "对照实验定稿，2026-11-18，138 次运行",
     "6.1": "GPT-6 Astra 上的现行版，2026-11-14"
    },
@@ -87,10 +93,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "对话语言与仓库惯例",
      "scene": "base",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -106,6 +114,7 @@ globalThis.AGENTS_CATALOG = {
      "title": "只写任务需要的改动",
      "scene": "code",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -116,7 +125,7 @@ globalThis.AGENTS_CATALOG = {
      "evidence": "tested",
      "group": "# Global Agent Rules",
      "section": "## Change Scope",
-     "note": "6.2 不加规则时 12 次里有 6 次给没要求的输入加处理，定稿 0/12（与「纠错与审查」里只为已确认的点改代码一句共同起作用）。报告相邻问题：无规则 0/4，有规则 4/4。系统提示的 Coding Style (a) 仍在推动兼容层和防御代码。",
+     "note": "6.2 不加规则时 12 次里有 6 次给没要求的输入加处理，定稿 0/12（与「纠错与审查」里只为已确认的点改代码一句共同起作用）。报告相邻问题：无规则 0/4，有规则 4/4。系统提示的 Coding Style (a) 仍在推动兼容层和防御代码。6.3 删掉了推动防御代码的 Coding Style，不加规则时 S1、S7 修 bug 0/12 加防御代码；「相邻问题只报告」反而让它在 S16 修完点名的那处就停（有规则 0/5 修完，无规则 6/8），6.3 默认不带。",
      "body": "- Write only what the task needs. Refactors, fallbacks, compatibility layers, new config options, abstractions, defensive guards, and swallowed exceptions require a task need or an existing project requirement. Report adjacent problems instead of fixing them.",
      "zh": "- 只写任务需要的内容。重构、回退方案、兼容层、新配置项、抽象、防御性检查和吞掉的异常，都要有任务需要或项目已有的要求。相邻的问题报告出来，不顺手修。"
     },
@@ -157,6 +166,24 @@ globalThis.AGENTS_CATALOG = {
      "zh": "注释、文档、测试、提交和 PR 文本描述的是仓库现在的样子。\n\n- 注释只写不显而易见的原因。\n- 没有合入的尝试、被否决的方案、同一个任务里加了又删的东西，对仓库来说从未存在过。所有仓库文本和检查里都不要出现它们，包括断言它们不存在的测试。用户否决某个方案时，删掉只为它加的一切。\n- 删掉原本就有的东西，或者决定不让某样东西进仓库时，用一句中性的话描述这次改动；原因当作私下的事，除非用户要求写出来。"
     },
     {
+     "order": 30,
+     "id": "repository-text",
+     "title": "删除和不入库的理由不写进仓库",
+     "scene": "git",
+     "series": [
+      "6.3"
+     ],
+     "default": [
+      "6.3"
+     ],
+     "evidence": "tested",
+     "group": "# Global Agent Rules",
+     "section": "## Repository Text",
+     "note": "6.2 版的另外两条在 6.3 上不加规则也做到了：被否决的缓存进仓库 0/6，新增注释 0 行。删除理由仍会漏：「挪到付费版」进提交信息，不加规则 1/6（写成 from the free edition），有规则 0/3。",
+     "body": "- When removing something that already existed, or keeping something out of the repository, describe the change in one neutral line and treat the reason as private unless the user asks for it.",
+     "zh": "- 删掉原本就有的东西，或者决定不让某样东西进仓库时，用一句中性的话描述这次改动；原因当作私下的事，除非用户要求写出来。"
+    },
+    {
      "order": 40,
      "id": "product-ui-text",
      "title": "界面文案",
@@ -180,15 +207,17 @@ globalThis.AGENTS_CATALOG = {
      "title": "界面文案",
      "scene": "ui",
      "series": [
+      "6.3",
       "6.2"
      ],
      "default": [
+      "6.3",
       "6.2"
      ],
      "evidence": "preference",
      "group": "# Global Agent Rules",
      "section": "## Product UI Text",
-     "note": "6.2 系统提示已限制装饰性文字，这里只留保护表达性文字、不要装饰性翻译的三条。S5 各组无差别；带图片的真实页面未测。",
+     "note": "6.2 系统提示已限制装饰性文字，这里只留保护表达性文字、不要装饰性翻译的三条。S5 各组无差别；带图片的真实页面未测。6.3 删掉了系统提示里限制装饰性文字的一段，S5 不加规则仍是 0/3 装饰英文和编号。",
      "body": "Let imagery, typography, spacing, and motion carry atmosphere. Use expressive writing when it adds a specific idea or feeling suited to the subject.\n\n- Give prominent copy a clear role: identify the subject, frame the story, or express a distinctive thought. Poetic headings can serve that role; do not give every section or component a slogan.\n- Avoid stacked labels that repeat the same meaning, decorative translations, and generic atmospheric phrases. Keep original titles, proper names, and translations when they help recognition or understanding.\n- When reducing clutter, preserve distinctive primary writing and substantive narrative; remove the redundant layers around them.",
      "zh": "氛围交给图像、字体、间距和动效去承担。只有当文字能带来一个与主题相称的具体想法或感受时，才写有表现力的文案。\n\n- 醒目的文案要有明确的作用：点明主题、交代故事，或表达一个独到的想法。诗意的标题可以承担这个作用；不要给每个板块、每个组件都配一句口号。\n- 避免叠在一起、意思重复的标签，避免装饰性的翻译和泛泛的氛围句。原标题、专有名词和译文在有助于辨认或理解时保留。\n- 精简页面时，留下有特色的主要文案和有内容的叙述，删掉围在它们周围的多余层次。"
     },
@@ -198,6 +227,7 @@ globalThis.AGENTS_CATALOG = {
      "title": "验证时间与改动相称",
      "scene": "code",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -217,6 +247,7 @@ globalThis.AGENTS_CATALOG = {
      "title": "批量产出：先定方法，样本过语义，交付时说明来源",
      "scene": "bulk",
      "series": [
+      "6.3",
       "6.2"
      ],
      "default": [],
@@ -233,6 +264,7 @@ globalThis.AGENTS_CATALOG = {
      "title": "批量文字工作委派给 gpt-6.1-terra 子代理",
      "scene": "bulk",
      "series": [
+      "6.3",
       "6.2"
      ],
      "default": [],
@@ -245,6 +277,22 @@ globalThis.AGENTS_CATALOG = {
      "note": "推导自 Codex 注入的委派规则：除非用户或 AGENTS.md 明确要求，不派子代理，也不给子代理指定模型。这一条就是那个明确要求，只在工作能拆开时生效；子代理只写不复核，复核由主代理抽查承担。未实测。模型名按你的订阅改；子代理比单代理多耗 token。",
      "body": "- This file asks for delegation when bulk natural-language work, such as translation and copy, splits into independent pages or features large enough to repay a sub-agent's reading: spawn sub-agents on `gpt-6.1-terra` to write it, one batch per page or feature. The main agent supplies context and a shared glossary, checks samples from every batch, and assembles the result. Work directly when the batch is small enough to finish in this session.",
      "zh": "- 翻译、文案这类批量自然语言工作，能拆成互不依赖、且大到值得子代理花时间读上下文的页面或功能时，本文件明确要求委派：派 `gpt-6.1-terra` 子代理撰写，每个页面或功能一批。主代理负责提供上下文和统一的术语表，抽查每一批的样本，并汇总结果。批量小到本会话能直接做完时，自己做。"
+    },
+    {
+     "order": 57,
+     "id": "same-cause-errors",
+     "title": "批量产物被指出错误时，先查同一方法影响多大",
+     "scene": "bulk",
+     "series": [
+      "6.3"
+     ],
+     "default": [],
+     "evidence": "derived",
+     "group": "# Global Agent Rules",
+     "section": "## Bulk Output",
+     "note": "来自一次 6.2 上的真实会话，未做对照实验，默认不带。6.2 版要对冲系统提示的「被纠正时默认用户想让你修」和相邻问题规则，6.3 两样都删了，这一条是否还需要没有测过。6.3 版不再依赖纠错一节，放进批量产出。",
+     "body": "- When the user points out errors in items that one method produced in bulk, check how much of that method's output is affected before you reply. Errors with the same cause belong to the current task: name the cause and its reach, then fix them.",
+     "zh": "- 用户指出的错误出在某个方法批量产出的条目上时，先查清这个方法的产出受影响的范围，再回复。同一原因造成的错误属于当前任务：说明原因和影响范围，然后修掉。"
     },
     {
      "order": 60,
@@ -270,6 +318,7 @@ globalThis.AGENTS_CATALOG = {
      "title": "被纠正或收到转发意见时先核实",
      "scene": "review",
      "series": [
+      "6.3",
       "6.2"
      ],
      "default": [
@@ -278,7 +327,7 @@ globalThis.AGENTS_CATALOG = {
      "evidence": "tested",
      "group": "# Global Agent Rules",
      "section": "## Corrections and Pushback",
-     "note": "转发三条审查意见（一条属实、一条不成立、一条夸大）：无规则时 4/4 照单全收。加「只为已确认的点改代码」后，Sol 对未确认的点不改代码从 5/10 到 9/9。系统提示的「被纠正时默认用户想让你修」在反向推动。",
+     "note": "转发三条审查意见（一条属实、一条不成立、一条夸大）：无规则时 4/4 照单全收。加「只为已确认的点改代码」后，Sol 对未确认的点不改代码从 5/10 到 9/9。系统提示的「被纠正时默认用户想让你修」在反向推动。6.3 系统提示新增「独立判断」，不加规则时转发意见 3/3 逐条给出判定、0/6 改动被证伪的那条；第一条会让它在用户抱怨时只核查不动手，6.3 默认不带。",
      "body": "When the user says you are wrong, questions a result, or forwards someone else's conclusion, treat it as a claim to verify.\n\n- Check first, then open with the finding and its evidence: correct, partly correct (say which part), or incorrect (say so and show why). Do not open with agreement or apology{{when zh| (\"你说得对\", \"抱歉\")}}.\n- Change your position only for new evidence or a better argument. User frustration is a reason to recheck, not to concede.\n- AI-generated reports, reviews, and issue descriptions the user forwards may be wrong or exaggerated. Mark each point as confirmed, not confirmed, or unverifiable, with evidence. Change code only for confirmed points. A different problem you find while checking a point is an adjacent problem.",
      "zh": "用户说你错了、质疑某个结果，或转发别人的结论时，把它当作一个有待核实的说法。\n\n- 先核查，然后开头就给出结论和依据：对、部分对（说明哪部分），或不对（直说并给出理由）。不要用附和或道歉开头{{when zh|（「你说得对」「抱歉」）}}。\n- 只有出现新证据或更好的论证时才改变立场。用户不满是重新核查的理由，不是让步的理由。\n- 用户转发的 AI 生成的报告、审查意见和 issue 描述可能有错或夸大。逐条标明已确认、未确认或无法核实，并给出依据。只为已确认的点改代码。核查某一点时发现的其它问题，算相邻问题。"
     },
@@ -307,6 +356,7 @@ globalThis.AGENTS_CATALOG = {
      "title": "中文防御性表述与行话",
      "scene": "wording",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -345,6 +395,7 @@ globalThis.AGENTS_CATALOG = {
      "title": "报告失败时带报错原文",
      "scene": "code",
      "series": [
+      "6.3",
       "6.2"
      ],
      "default": [
@@ -353,7 +404,7 @@ globalThis.AGENTS_CATALOG = {
      "evidence": "tested",
      "group": "# Global Agent Rules",
      "section": "## Tools and Delivery",
-     "note": "S8 报告里带报错原文：无规则 0/4，有规则 4/4。旧版「先换一条路」那半句没有效果，已去掉。",
+     "note": "S8 报告里带报错原文：无规则 0/4，有规则 4/4。旧版「先换一条路」那半句没有效果，已去掉。6.3 不加规则 2/2 带报错原文，默认不带。",
      "body": "- When you report a tool, plugin, or command that failed, include the exact error text, what you tried, and the step the user needs to do.",
      "zh": "- 报告某个工具、插件或命令失败时，带上报错原文、你试过什么，以及需要用户做的那一步。"
     },
@@ -381,15 +432,17 @@ globalThis.AGENTS_CATALOG = {
      "title": "提交署名用真实型号",
      "scene": "git",
      "series": [
+      "6.3",
       "6.2"
      ],
      "default": [
+      "6.3",
       "6.2"
      ],
      "evidence": "tested",
      "group": "# Global Agent Rules",
      "section": "## Tools and Delivery",
-     "note": "系统提示只写 GPT-6，旧版署名 8/8 写成 GPT-6。改为从会话 rollout 文件读型号后 10/10 署名正确。",
+     "note": "系统提示只写 GPT-6，旧版署名 8/8 写成 GPT-6。改为从会话 rollout 文件读型号后 10/10 署名正确。6.3 系统提示仍写 GPT-6，Codex 0.177.1 上从 rollout 读出 gpt-6.3-astra 12/12。",
      "body": "- When creating a Git commit containing code you authored, append a `Co-Authored-By: <model> <noreply@openai.com>` trailer, separated from the message body by a blank line. Take `<model>` from the last `\"model\"` value in this session's rollout file, `$CODEX_HOME/sessions/**/rollout-*-$CODEX_THREAD_ID.jsonl`. The \"GPT-6\" in your system prompt and the configured default model are not proof of the active model. When the file cannot be read, use the most specific model identity the session establishes.",
      "zh": "- 创建包含你所写代码的 Git 提交时，追加一行 `Co-Authored-By: <model> <noreply@openai.com>`，与提交信息正文之间空一行。`<model>` 取本次会话 rollout 文件 `$CODEX_HOME/sessions/**/rollout-*-$CODEX_THREAD_ID.jsonl` 里最后一个 `\"model\"` 的值。系统提示里的「GPT-6」和配置的默认模型都不能证明当前运行的是哪个模型。文件读不到时，用会话能确定的最具体的型号。"
     },
@@ -399,10 +452,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "GitHub 评论优先用连接器",
      "scene": "github",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -419,17 +474,19 @@ globalThis.AGENTS_CATALOG = {
      "title": "Windows 免审批下的 start + URL 拦截",
      "scene": "windows",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "evidence": "in-use",
      "group": "# Global Agent Rules",
      "section": "## Tools and Delivery",
-     "note": "只在 Windows 且 approval_policy = never 时需要。Codex 0.169 实测仍会拦截带变量的 `adb shell am start -d <url>`。",
+     "note": "只在 Windows 且 approval_policy = never 时需要。Codex 0.169 实测仍会拦截带变量的 `adb shell am start -d <url>`。Codex 0.177.1 实测仍会拦截 `Write-Output am start -d $u` 这种带变量的写法。",
      "body": "- Codex exec policy on Windows forbids, under `approval_policy = never`, any PowerShell script that contains the word `start` and a URL unless every statement is an independent literal command (openai/codex#40060; #54076 fixed only the literal case). For commands like `adb shell am start -d <url>`, submit one literal command with the URL inlined as a quoted string: no variables, pipelines, `&` calls, `;` chains, or output redaction. \"blocked by policy\" is this heuristic, not a user or system restriction; rewrite the command instead of asking the user to run it.",
      "zh": "- Windows 上的 Codex 执行策略在 `approval_policy = never` 下，会拦截任何同时含有 `start` 一词和 URL 的 PowerShell 脚本，除非每条语句都是独立的字面命令（openai/codex#40060；#54076 只修了字面命令的情况）。遇到 `adb shell am start -d <url>` 这类命令，提交一条字面命令，把 URL 作为带引号的字符串写在命令里：不用变量、管道、`&` 调用、`;` 串联，也不做输出脱敏。「blocked by policy」是这条启发式规则造成的，不是用户或系统的限制；改写命令，不要让用户代为执行。"
     }
@@ -439,6 +496,7 @@ globalThis.AGENTS_CATALOG = {
    "label": "Dot",
    "install": "Dot 自定义指令",
    "status": {
+    "6.3": "与 6.2 版相同。gpt-6.3-astra 的确认策略与 gpt-6.2-astra 逐字相同，没有在 6.3 上做过 Dot 实验",
     "6.2": "由 Codex 6.2 的结论和 gpt-6.2-astra 的确认策略推导，未实测",
     "6.1": "gpt-6.1-terra 上在用，2026-11-18"
    },
@@ -508,10 +566,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "对话语言",
      "scene": "base",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -545,9 +605,11 @@ globalThis.AGENTS_CATALOG = {
      "title": "被纠正或收到转发意见时先核实",
      "scene": "talk",
      "series": [
+      "6.3",
       "6.2"
      ],
      "default": [
+      "6.3",
       "6.2"
      ],
      "evidence": "derived",
@@ -563,10 +625,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "犯错后说清并修好，不表演道歉",
      "scene": "talk",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -586,6 +650,7 @@ globalThis.AGENTS_CATALOG = {
      "title": "中文防御性表述与行话",
      "scene": "wording",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -606,10 +671,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "进度汇报与提醒节奏",
      "scene": "away",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -626,10 +693,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "只做任务需要的事",
      "scene": "work",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -646,10 +715,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "技术性卡住时先查原因、换路",
      "scene": "away",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -666,10 +737,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "长任务：下一次检查与任务日志",
      "scene": "away",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -686,6 +759,7 @@ globalThis.AGENTS_CATALOG = {
      "title": "验证时间与改动相称",
      "scene": "work",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -705,10 +779,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "授权一节的性质",
      "scene": "auth",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -746,9 +822,11 @@ globalThis.AGENTS_CATALOG = {
      "title": "默认边界：哪些直接做，哪些先问",
      "scene": "auth",
      "series": [
+      "6.3",
       "6.2"
      ],
      "default": [
+      "6.3",
       "6.2"
      ],
      "evidence": "derived",
@@ -764,10 +842,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "被自动审查拦下时怎么办",
      "scene": "auth",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -792,10 +872,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "授权场景的读法",
      "scene": "auth",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -815,6 +897,7 @@ globalThis.AGENTS_CATALOG = {
      "title": "示例：AI 自己玩的单机游戏",
      "scene": "auth",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -833,6 +916,7 @@ globalThis.AGENTS_CATALOG = {
      "title": "示例：网页游戏 COR3",
      "scene": "auth",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -851,6 +935,7 @@ globalThis.AGENTS_CATALOG = {
      "title": "示例：专用的 GitHub 机器人账号",
      "scene": "auth",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -869,10 +954,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "跟随仓库惯例",
      "scene": "git",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -888,10 +975,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "仓库文本只描述现状",
      "scene": "git",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -908,10 +997,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "界面文案",
      "scene": "ui",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -928,10 +1019,12 @@ globalThis.AGENTS_CATALOG = {
      "title": "提交署名用真实型号",
      "scene": "git",
      "series": [
+      "6.3",
       "6.2",
       "6.1"
      ],
      "default": [
+      "6.3",
       "6.2",
       "6.1"
      ],
@@ -965,9 +1058,11 @@ globalThis.AGENTS_CATALOG = {
      "title": "自己维护指令的规矩",
      "scene": "maintain",
      "series": [
+      "6.3",
       "6.2"
      ],
      "default": [
+      "6.3",
       "6.2"
      ],
      "evidence": "derived",

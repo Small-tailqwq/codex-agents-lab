@@ -2,7 +2,7 @@
 id: github-connector
 title: GitHub 评论优先用连接器
 scene: github
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: preference
 group: # Global Agent Rules

@@ -2,7 +2,7 @@
 id: validation-budget
 title: 验证时间与改动相称
 scene: work
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: 6.1
 evidence: in-use
 group: # Action

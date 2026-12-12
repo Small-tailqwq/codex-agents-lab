@@ -2,7 +2,7 @@
 id: maintenance
 title: 自己维护指令的规矩
 scene: maintain
-series: 6.2
+series: 6.3, 6.2
 default: on
 evidence: derived
 group: # Maintaining These Instructions

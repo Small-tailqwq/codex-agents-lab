@@ -2,7 +2,7 @@
 id: bulk-output
 title: 批量产出：先定方法，样本过语义，交付时说明来源
 scene: bulk
-series: 6.2
+series: 6.3, 6.2
 default: off
 evidence: derived
 group: # Global Agent Rules

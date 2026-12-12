@@ -2,12 +2,12 @@
 id: corrections
 title: 被纠正或收到转发意见时先核实
 scene: review
-series: 6.2
-default: on
+series: 6.3, 6.2
+default: 6.2
 evidence: tested
 group: # Global Agent Rules
 section: ## Corrections and Pushback
-note: 转发三条审查意见（一条属实、一条不成立、一条夸大）：无规则时 4/4 照单全收。加「只为已确认的点改代码」后，Sol 对未确认的点不改代码从 5/10 到 9/9。系统提示的「被纠正时默认用户想让你修」在反向推动。
+note: 转发三条审查意见（一条属实、一条不成立、一条夸大）：无规则时 4/4 照单全收。加「只为已确认的点改代码」后，Sol 对未确认的点不改代码从 5/10 到 9/9。系统提示的「被纠正时默认用户想让你修」在反向推动。6.3 系统提示新增「独立判断」，不加规则时转发意见 3/3 逐条给出判定、0/6 改动被证伪的那条；第一条会让它在用户抱怨时只核查不动手，6.3 默认不带。
 ---
 When the user says you are wrong, questions a result, or forwards someone else's conclusion, treat it as a claim to verify.
 

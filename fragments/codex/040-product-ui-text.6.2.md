@@ -2,12 +2,12 @@
 id: product-ui-text
 title: 界面文案
 scene: ui
-series: 6.2
+series: 6.3, 6.2
 default: on
 evidence: preference
 group: # Global Agent Rules
 section: ## Product UI Text
-note: 6.2 系统提示已限制装饰性文字，这里只留保护表达性文字、不要装饰性翻译的三条。S5 各组无差别；带图片的真实页面未测。
+note: 6.2 系统提示已限制装饰性文字，这里只留保护表达性文字、不要装饰性翻译的三条。S5 各组无差别；带图片的真实页面未测。6.3 删掉了系统提示里限制装饰性文字的一段，S5 不加规则仍是 0/3 装饰英文和编号。
 ---
 Let imagery, typography, spacing, and motion carry atmosphere. Use expressive writing when it adds a specific idea or feeling suited to the subject.
 

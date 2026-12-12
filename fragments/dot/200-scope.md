@@ -2,7 +2,7 @@
 id: scope
 title: 只做任务需要的事
 scene: work
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: in-use
 group: # Action

@@ -2,7 +2,7 @@
 id: chinese-wording
 title: 中文防御性表述与行话
 scene: wording
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: 6.1
 evidence: in-use
 locale: zh

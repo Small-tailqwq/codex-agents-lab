@@ -8,14 +8,16 @@ The research was done in Chinese, for Chinese-language use. The fragments are wr
 
 ## Which file
 
-Rules follow the model. The GPT-6.2 system prompt already handles writing style and validation effort, so rules for those only take up space on 6.2.
+Rules follow the model. The GPT-6.2 system prompt already handles writing style and validation effort. GPT-6.3 then dropped the 6.2 clauses that pushed the model toward defensive code and toward accepting every correction, so the rules written to offset them only take up space on 6.3, and some of them backfire.
 
-| | GPT-6.2 (Sol, Astra) | GPT-6.1 / 6 (Terra, GPT-6 Astra) |
-| --- | --- | --- |
-| **Codex** | [presets/codex-6.2](presets/codex-6.2/AGENTS.md), 4.1 KB<br>final version from 138 A/B runs | [presets/codex-6.1](presets/codex-6.1/AGENTS.md), 5.7 KB<br>in use on GPT-6 Astra |
-| **Dot** | [presets/dot-6.2](presets/dot-6.2/AGENTS.md), 7.6 KB<br>derived, untested | [presets/dot-6.1](presets/dot-6.1/AGENTS.md), 8.8 KB<br>in use on gpt-6.1-terra |
+| | GPT-6.3 (Astra) | GPT-6.2 (Sol, Astra) | GPT-6.1 / 6 (Terra, GPT-6 Astra) |
+| --- | --- | --- | --- |
+| **Codex** | [presets/codex-6.3](presets/codex-6.3/AGENTS.md), 2.5 KB<br>final version from 126 A/B runs | [presets/codex-6.2](presets/codex-6.2/AGENTS.md), 4.1 KB<br>final version from 138 A/B runs | [presets/codex-6.1](presets/codex-6.1/AGENTS.md), 5.7 KB<br>in use on GPT-6 Astra |
+| **Dot** | [presets/dot-6.3](presets/dot-6.3/AGENTS.md), 7.6 KB<br>same as 6.2, untested | [presets/dot-6.2](presets/dot-6.2/AGENTS.md), 7.6 KB<br>derived, untested | [presets/dot-6.1](presets/dot-6.1/AGENTS.md), 8.8 KB<br>in use on gpt-6.1-terra |
 
 Dot presets contain no authorization grants. Those are yours to write.
+
+On GPT-6.3, say what is wrong and what result you want when you complain. After a narrow question, a bare complaint such as "why is this so bad?" gets only the questioned spot fixed. That comes from the model, and no rule in AGENTS.md changed it. In a re-run whose second message stated the goal instead, all 3 runs rewrote the route planner and raised coins on unseen tracks from 20% to 99%. Details: [6.3 migration notes](research/gpt-6.3-migration.md) (Chinese).
 
 ## Three ways to use it
 

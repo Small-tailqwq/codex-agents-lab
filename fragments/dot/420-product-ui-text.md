@@ -2,7 +2,7 @@
 id: product-ui-text
 title: 界面文案
 scene: ui
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: preference
 group: # Delivery
