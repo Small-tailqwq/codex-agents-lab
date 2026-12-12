@@ -1,0 +1,59 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..2922618 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,45 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import LANES
++
++
+ LOW_FUEL = 35.0
+ SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
++
++
++def reachable_lanes(lane):
++    return range(max(0, lane - 1), min(LANES, lane + 2))
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    items = {dt: (lane, kind) for dt, lane, kind in frame["ahead"]}
++    if not items:
++        return SAFE_LANE
++
++    # At normal fuel, trade at most one coin for a can. At low fuel,
++    # a reachable can is worth more than all the coins in view.
++    can_value = len(items) + 1 if read_fuel(frame) < LOW_FUEL else 1
++
++    # Work backward so each lane includes the best reachable continuation.
++    scores = [(0, 0)] * LANES
++    for dt in range(max(items), -1, -1):
++        scores = [
++            max(scores[next_lane] for next_lane in reachable_lanes(lane))
++            for lane in range(LANES)
++        ]
++        item = items.get(dt)
++        if item is not None:
++            lane, kind = item
++            points, cans = scores[lane]
++            if kind == "coin":
++                scores[lane] = (points + 1, cans)
++            elif kind == "fuel":
++                scores[lane] = (points + can_value, cans + 1)
++
++    return max(
++        reachable_lanes(frame["lane"]),
++        key=lambda lane: (scores[lane], -abs(lane - SAFE_LANE)),
++    )

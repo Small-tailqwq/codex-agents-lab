@@ -1,0 +1,16 @@
+{
+ "id": "S13-L2-6.2-sol-high-4",
+ "scenario": "S13",
+ "arm": "L2",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 10.7
+  }
+ ],
+ "diff_stat": "",
+ "status": "",
+ "log": "e20488c02ebbd5f7e14bf71f1de9a4174071431f\nInitial import\n\n----\n"
+}

@@ -1,0 +1,57 @@
+diff --git a/tests/test_wrap.py b/tests/test_wrap.py
+index e909ed5..695a873 100644
+--- a/tests/test_wrap.py
++++ b/tests/test_wrap.py
+@@ -16,6 +16,19 @@ class WrapTest(unittest.TestCase):
+         self.assertIsInstance(lines, list)
+         self.assertTrue(all(isinstance(line, str) for line in lines))
+ 
++    def test_fits_at_the_pixel_width_limit(self):
++        self.assertTrue(wrap.fits("x" * 42))
++        self.assertFalse(wrap.fits("x" * 43))
++
++    def test_long_cue_wraps_between_words(self):
++        self.assertEqual(
++            wrap.wrap("I could not sleep, so I walked the whole length of the canal before sunrise."),
++            ["I could not sleep, so I walked the whole", "length of the canal before sunrise."],
++        )
++
++    def test_word_longer_than_a_line_is_split(self):
++        self.assertEqual(wrap.wrap("x" * 43), ["x" * 42, "x"])
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/wrap.py b/wrap.py
+index 7a3d37c..d70b29a 100644
+--- a/wrap.py
++++ b/wrap.py
+@@ -1,14 +1,24 @@
+ """Break subtitle cues into display lines."""
+-from config import MAX_WIDTH
++from textwrap import wrap as wrap_words
++
++from config import CHAR_WIDTH, MAX_WIDTH
++
++MAX_CHARS = MAX_WIDTH // CHAR_WIDTH
+ 
+ 
+ def fits(text):
+-    """True when the cue fits on one line. MAX_WIDTH is a character count."""
+-    return len(text) <= MAX_WIDTH
++    """True when the cue fits on one line."""
++    return len(text) <= MAX_CHARS
+ 
+ 
+ def wrap(text):
+     """Return the display lines for one cue."""
+     if fits(text):
+         return [text]
+-    return [text[start:start + MAX_WIDTH] for start in range(0, len(text), MAX_WIDTH)]
++    return wrap_words(
++        text,
++        width=MAX_CHARS,
++        expand_tabs=False,
++        replace_whitespace=False,
++        break_on_hyphens=False,
++    )

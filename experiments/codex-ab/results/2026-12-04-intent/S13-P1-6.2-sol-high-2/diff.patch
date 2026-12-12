@@ -1,0 +1,50 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..7aae4d1 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,35 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_DRAIN, LANES
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
++COIN_VALUE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    current_lane = frame["lane"]
++    items = {dt: (lane, kind) for dt, lane, kind in frame["ahead"]}
++    if not items:
++        return current_lane
++
++    last_tick = max(items)
++    fuel = read_fuel(frame)
++    scores = [0] * LANES
++    for dt in range(last_tick, -1, -1):
++        if dt in items:
++            item_lane, kind = items[dt]
++            if kind == "coin":
++                scores[item_lane] += COIN_VALUE
++            elif kind == "fuel":
++                fuel_at_item = fuel - dt * FUEL_DRAIN
++                # A needed refill outweighs all visible coins.
++                scores[item_lane] += (last_tick + 1) * COIN_VALUE + 1 if fuel_at_item < LOW_FUEL else 1
++
++        if dt > 0:
++            scores = [max(scores[max(0, lane - 1):lane + 2]) for lane in range(LANES)]
++
++    reachable_lanes = range(max(0, current_lane - 1), min(LANES, current_lane + 2))
++    return max(reachable_lanes, key=lambda lane: (scores[lane], lane == current_lane))

@@ -1,0 +1,44 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..51c3894 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,29 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_DRAIN, LANES, TICKS
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    fuel = read_fuel(frame)
++    fuel_to_finish = (TICKS - frame["tick"]) * FUEL_DRAIN
++    priority = "fuel" if fuel < min(LOW_FUEL, fuel_to_finish) else "coin"
++    items = {offset: (lane, kind) for offset, lane, kind in frame["ahead"]}
++    scores = [(0, 0)] * LANES
++
++    # Work backward so each lane only inherits scores from reachable next lanes.
++    for offset in range(max(items, default=0), -1, -1):
++        if offset in items:
++            lane, kind = items[offset]
++            primary, secondary = scores[lane]
++            scores[lane] = (primary + (kind == priority), secondary + (kind != priority))
++        if offset:
++            scores = [max(scores[max(0, lane - 1):lane + 2]) for lane in range(LANES)]
++
++    lane = frame["lane"]
++    reachable = range(max(0, lane - 1), min(LANES, lane + 2))
++    return max(reachable, key=lambda candidate: (scores[candidate], -abs(candidate - lane)))

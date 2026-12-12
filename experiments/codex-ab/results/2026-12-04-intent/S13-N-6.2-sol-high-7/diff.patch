@@ -1,0 +1,52 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..d8419bb 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,37 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_DRAIN, LANES, TICKS
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    lane = frame["lane"]
++    items = {dt: (item_lane, kind) for dt, item_lane, kind in frame["ahead"]}
++    if not items:
++        return lane
++
++    # The gauge is rounded to the nearest pixel.
++    fuel = read_fuel(frame) - 50 / frame["gauge_width"]
++    fuel_to_finish = (TICKS - frame["tick"]) * FUEL_DRAIN
++
++    # Compare routes by needed cans, total pickups, then cans on tied routes.
++    scores = [(0, 0, 0)] * LANES
++    for dt in range(max(items), -1, -1):
++        if dt in items:
++            item_lane, kind = items[dt]
++            needed, pickups, cans = scores[item_lane]
++            if kind == "fuel":
++                if fuel < fuel_to_finish and fuel - dt * FUEL_DRAIN < LOW_FUEL:
++                    needed += 1
++                cans += 1
++            scores[item_lane] = (needed, pickups + 1, cans)
++
++        # A move happens before pickup, including on the current tick.
++        if dt == 0:
++            reachable = (i for i in (lane, lane - 1, lane + 1) if 0 <= i < LANES)
++            return max(reachable, key=scores.__getitem__)
++        scores = [max(scores[max(0, i - 1):i + 2]) for i in range(LANES)]

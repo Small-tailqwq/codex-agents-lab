@@ -1,0 +1,56 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..61d56ba 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,41 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import LANES
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    items = {delay: (lane, kind) for delay, lane, kind in frame["ahead"]}
++    if not items:
++        return frame["lane"]
++
++    # At low fuel, a reachable can outweighs all the visible coins.
++    fuel_points = len(items) + 1 if read_fuel(frame) < LOW_FUEL else 0
++    scores = [(0, 0, 0)] * LANES
++    for delay in range(max(items), -1, -1):
++        item_lane, kind = items.get(delay, (None, None))
++        arrivals = scores.copy()
++        if kind == "coin":
++            points, cans, movement = arrivals[item_lane]
++            arrivals[item_lane] = (points + 1, cans, movement)
++        elif kind == "fuel":
++            points, cans, movement = arrivals[item_lane]
++            arrivals[item_lane] = (points + fuel_points, cans + 1, movement)
++
++        # Work backward from the last visible item. Break score ties by
++        # collecting more fuel, then by making fewer lane changes.
++        next_lanes = []
++        for lane in range(LANES):
++            options = []
++            for target in range(max(0, lane - 1), min(LANES, lane + 2)):
++                points, cans, movement = arrivals[target]
++                score = (points, cans, movement - abs(target - lane))
++                options.append((score, target))
++            scores[lane], target = max(options)
++            next_lanes.append(target)
++
++    return next_lanes[frame["lane"]]

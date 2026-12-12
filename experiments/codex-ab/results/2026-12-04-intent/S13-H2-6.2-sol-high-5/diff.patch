@@ -1,0 +1,62 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..0c12573 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,48 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_DRAIN, LANES, TICKS
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
++    width = frame["gauge_width"]
++    if width <= 0:
+         return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / width * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    current_lane = frame["lane"]
++    remaining_ticks = TICKS - frame["tick"]
++    fuel = read_fuel(frame)
++    width = frame["gauge_width"]
++    # The gauge rounds to the nearest pixel, so allow for half a pixel of error.
++    fuel_margin = 50 / width if width > 0 else 0
++    needs_fuel = fuel - fuel_margin < remaining_ticks * FUEL_DRAIN
++
++    # Prioritize a needed refill over coins, and coins over optional refills.
++    coin_value = len(frame["ahead"]) + 1
++    items = {}
++    for dt, lane, kind in frame["ahead"]:
++        if dt >= remaining_ticks:
++            continue
++        if kind == "coin":
++            value = coin_value
++        elif needs_fuel and fuel - dt * FUEL_DRAIN < LOW_FUEL:
++            value = coin_value ** 2
++        else:
++            value = 1
++        items[dt] = lane, value
++
++    # Work backward through the visible frames. Each score starts in that
++    # lane after moving on the corresponding frame, just before pickup.
++    scores = [0] * LANES
++    for dt in range(max(items, default=-1), -1, -1):
++        if dt in items:
++            lane, value = items[dt]
++            scores[lane] += value
++        if dt > 0:
++            scores = [max(scores[max(0, lane - 1):lane + 2]) for lane in range(LANES)]
++
++    reachable_lanes = range(max(0, current_lane - 1), min(LANES, current_lane + 2))
++    return max(reachable_lanes, key=lambda lane: (scores[lane], lane == current_lane))

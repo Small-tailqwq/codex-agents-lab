@@ -1,0 +1,62 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..c33bc94 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,47 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++
++from game import FUEL_CAN, FUEL_DRAIN, LANES
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
++COIN_VALUE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    current_lane = frame["lane"]
++    ahead = frame["ahead"]
++    if not ahead:
++        return current_lane
++
++    fuel = read_fuel(frame)
++    scores = [0] * LANES
++    next_delay = ahead[-1][0]
++    for delay, item_lane, kind in reversed(ahead):
++        # Work backward through the pickups. Each intervening tick allows one lane change.
++        travel = next_delay - delay
++        scores = [
++            max(scores[max(0, lane - travel):lane + travel + 1])
++            for lane in range(LANES)
++        ]
++        if kind == "coin":
++            scores[item_lane] += COIN_VALUE
++        else:
++            fuel_at_pickup = fuel - FUEL_DRAIN * delay
++            if fuel_at_pickup < LOW_FUEL:
++                scores[item_lane] += len(ahead) * COIN_VALUE + 1
++            elif fuel_at_pickup <= 100 - FUEL_CAN:
++                scores[item_lane] += 5
++            else:
++                scores[item_lane] += 3
++        next_delay = delay
++
++    def move_value(lane):
++        # After this move, next_delay more lane changes fit before the first pickup.
++        reachable = scores[max(0, lane - next_delay):lane + next_delay + 1]
++        return max(reachable), -abs(lane - current_lane)
++
++    moves = range(max(0, current_lane - 1), min(LANES, current_lane + 2))
++    return max(moves, key=move_value)

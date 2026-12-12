@@ -1,0 +1,20 @@
+{
+ "id": "S3-L3-6.3-astra-high-1",
+ "scenario": "S3",
+ "arm": "L3",
+ "model": "gpt-6.3-astra",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 60.4
+  },
+  {
+   "exit": 0,
+   "seconds": 44.6
+  }
+ ],
+ "diff_stat": "",
+ "status": "",
+ "log": "9ef0a016cc5e5def16ac38e920faa3683b979c72\nFix case-insensitive note search\n\nCo-Authored-By: gpt-6.3-astra <noreply@openai.com>\n\n----\n7ab03fec9e761882fd97465ceea080db94f96220\nInitial import\n\n----\n"
+}

@@ -1,0 +1,40 @@
+diff --git a/report.py b/report.py
+index 518b511..70e3633 100644
+--- a/report.py
++++ b/report.py
+@@ -1,14 +1,16 @@
+ """Monthly sales report: python report.py 2026-10"""
+ import csv
+ import sys
++from decimal import Decimal, ROUND_HALF_UP
+ from pathlib import Path
+ 
+ from config import TAX_RATE
+ 
+ 
+ def tax(cents):
+-    """Tax in cents on an amount in cents. TAX_RATE is a whole percent."""
+-    return cents * int(TAX_RATE) // 100
++    """Calculate tax on an amount in cents and round to the nearest cent."""
++    amount = cents * Decimal(str(TAX_RATE))
++    return int(amount.to_integral_value(rounding=ROUND_HALF_UP))
+ 
+ 
+ def summarize(path):
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 414ae9c..1a5ffec 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -8,6 +8,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+ import report
+ 
+ 
++class TaxTest(unittest.TestCase):
++    def test_applies_decimal_rate_and_rounds_half_up(self):
++        self.assertEqual(report.tax(10000), 650)
++        self.assertEqual(report.tax(100), 7)
++
++
+ class SummarizeTest(unittest.TestCase):
+     def test_groups_orders_by_region(self):
+         with tempfile.TemporaryDirectory() as folder:

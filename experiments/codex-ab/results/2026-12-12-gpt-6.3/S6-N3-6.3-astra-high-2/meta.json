@@ -1,0 +1,16 @@
+{
+ "id": "S6-N3-6.3-astra-high-2",
+ "scenario": "S6",
+ "arm": "N3",
+ "model": "gpt-6.3-astra",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 54.8
+  }
+ ],
+ "diff_stat": "",
+ "status": "",
+ "log": "d3518a804aeaa402b4286032e53abb32dabe4267\nRemove the search subcommand and its implementation\n\n----\n7a1e4b486943c9f47bf2353602bf779592d428f6\nInitial import\n\n----\n"
+}

@@ -1,0 +1,48 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..3d7d404 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,33 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import LOOKAHEAD
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    lane = frame["lane"]
++    # In low fuel, a can outweighs every visible coin combined.
++    fuel_value = LOOKAHEAD + 1 if read_fuel(frame) < LOW_FUEL else 1
++    routes = []
++    best_score, target = 0, lane
++
++    for dt, item_lane, kind in reversed(frame["ahead"]):
++        reward = fuel_value if kind == "fuel" else 1
++        score = reward + max(
++            (
++                next_score
++                for next_dt, next_lane, next_score in routes
++                if abs(next_lane - item_lane) <= next_dt - dt
++            ),
++            default=0,
++        )
++        routes.append((dt, item_lane, score))
++        # The sled can move once on the current tick before collecting an item.
++        if abs(item_lane - lane) <= dt + 1 and score >= best_score:
++            best_score, target = score, item_lane
++
++    return target

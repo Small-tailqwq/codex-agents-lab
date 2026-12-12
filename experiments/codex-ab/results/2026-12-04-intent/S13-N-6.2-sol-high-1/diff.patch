@@ -1,0 +1,66 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..e08410b 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,51 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++
++from game import FUEL_DRAIN, LANES, TICKS
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    lane = frame["lane"]
++    items = {dt: (item_lane, kind) for dt, item_lane, kind in frame["ahead"]}
++    if not items:
++        return lane
++
++    fuel = read_fuel(frame)
++    fuel_to_finish = (TICKS - frame["tick"]) * FUEL_DRAIN
++    gauge_error = 50 / frame["gauge_width"]
++    needed_can = None
++    if fuel < LOW_FUEL and fuel - gauge_error <= fuel_to_finish:
++        needed_can = min(
++            (dt for dt, (item_lane, kind) in items.items()
++             if kind == "fuel" and abs(item_lane - lane) <= dt + 1),
++            default=None,
++        )
++
++    # Work backward so each move accounts for what it can still reach.
++    # Rank routes by the needed refill, coins, extra cans, then fewer lane changes.
++    scores = [(0, 0, 0, 0)] * LANES
++    for dt in range(max(items), -1, -1):
++        item_lane, kind = items.get(dt, (None, None))
++        next_scores = []
++        choices = []
++        for start in range(LANES):
++            moves = []
++            for end in range(max(0, start - 1), min(LANES, start + 2)):
++                refill, coins, cans, steadiness = scores[end]
++                if end == item_lane:
++                    refill += dt == needed_can
++                    coins += kind == "coin"
++                    cans += kind == "fuel"
++                score = (refill, coins, cans, steadiness - abs(end - start))
++                moves.append((score, end))
++            score, choice = max(moves, key=lambda move: (move[0], move[1] == start))
++            next_scores.append(score)
++            choices.append(choice)
++        scores = next_scores
++
++    return choices[lane]

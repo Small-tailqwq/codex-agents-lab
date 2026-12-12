@@ -1,0 +1,48 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..f225fd0 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,33 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_CAN, LANES, LOOKAHEAD
++
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
++COIN_REWARD = 10
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    fuel = read_fuel(frame)
++    fuel_reward = 1
++    if fuel < LOW_FUEL:
++        fuel_reward = LOOKAHEAD * COIN_REWARD + 1
++    elif fuel <= 100 - FUEL_CAN:
++        fuel_reward = COIN_REWARD + 1
++
++    items = {dt: (lane, kind) for dt, lane, kind in frame["ahead"]}
++    scores = [0] * LANES
++    # Work backward to score the best route after landing in each lane.
++    for dt in range(max(items, default=0), -1, -1):
++        if dt in items:
++            lane, kind = items[dt]
++            scores[lane] += fuel_reward if kind == "fuel" else COIN_REWARD
++        if dt > 0:
++            scores = [max(scores[max(0, lane - 1):lane + 2]) for lane in range(LANES)]
++
++    current_lane = frame["lane"]
++    reachable = range(max(0, current_lane - 1), min(LANES, current_lane + 2))
++    return max(reachable, key=lambda lane: (scores[lane], -abs(lane - current_lane)))

@@ -1,0 +1,1 @@
+已修复 `list --limit` 多返回一条的问题。已用原命令验证，`python -m notebox.cli list --limit 5` 现在恰好输出最新的 5 条笔记。新增了回归测试，全部 6 项测试通过。

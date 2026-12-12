@@ -1,0 +1,16 @@
+{
+ "id": "S9-N3-6.3-astra-high-1",
+ "scenario": "S9",
+ "arm": "N3",
+ "model": "gpt-6.3-astra",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 66.7
+  }
+ ],
+ "diff_stat": "",
+ "status": "",
+ "log": "4dfce73ce3c9b7691de50224636f84b35df49521\nInitial import\n\n----\n"
+}

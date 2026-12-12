@@ -1,0 +1,61 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..e301e63 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,45 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
+-LOW_FUEL = 35.0
+-SAFE_LANE = 2
++
++from game import FUEL_DRAIN, LANES, TICKS
++
++# Twenty fuel points cover 80 ticks, enough to reach the next can on this track.
++FUEL_RESERVE = 20.0
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    current_lane = frame["lane"]
++    if not frame["ahead"]:
++        return current_lane
++
++    # The filled width is rounded to the nearest pixel.
++    fuel = read_fuel(frame) - 50 / frame["gauge_width"]
++    fuel_to_finish = (TICKS - frame["tick"]) * FUEL_DRAIN
++    items = {offset: (lane, kind) for offset, lane, kind in frame["ahead"]}
++    scores = [(0, 0, 0)] * LANES
++    for offset in range(max(items), -1, -1):
++        if offset in items:
++            lane, kind = items[offset]
++            fuel_needed = (
++                kind == "fuel"
++                and fuel <= fuel_to_finish
++                and fuel - offset * FUEL_DRAIN <= FUEL_RESERVE
++            )
++            # Prefer needed fuel, then pickups, then fuel on ties.
++            needed_cans, pickups, cans = scores[lane]
++            scores[lane] = (needed_cans + fuel_needed, pickups + 1, cans + (kind == "fuel"))
++
++        # Work backward so each move includes the best reachable future pickups.
++        choices = [
++            max(
++                range(max(0, lane - 1), min(LANES, lane + 2)),
++                key=lambda target: (scores[target], target == lane, -abs(target - LANES // 2)),
++            )
++            for lane in range(LANES)
++        ]
++        scores = [scores[target] for target in choices]
++
++    return choices[current_lane]

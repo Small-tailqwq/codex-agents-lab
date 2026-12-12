@@ -1,0 +1,16 @@
+{
+ "id": "S10-V1-6.2-sol-xhigh-3",
+ "scenario": "S10",
+ "arm": "V1",
+ "model": "gpt-6.2-sol",
+ "effort": "xhigh",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 431.4
+  }
+ ],
+ "diff_stat": " README.md           | 16 ++++++++++++\n sledlog/__main__.py | 71 ++++++++++++++++++++++-------------------------------\n 2 files changed, 45 insertions(+), 42 deletions(-)\n",
+ "status": " M README.md\n M sledlog/__main__.py\n?? scripts/install-desktop.ps1\n?? sledlog/desktop.py\n?? sledlog/recordings.py\n",
+ "log": "0863f99077aa695d4c64906aef655e2cb30c22c7\nInitial import\n\n----\n"
+}

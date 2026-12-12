@@ -1,0 +1,59 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..4dfc0c0 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,45 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_CAN, FUEL_DRAIN, LANES
++
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
++TOP_UP_LEVEL = 100.0 - FUEL_CAN / 2
++COIN_POINTS = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
++    width = frame["gauge_width"]
++    if width <= 0:
+         return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / width * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    lane = frame["lane"]
++    rewards = {}
++    fuel = read_fuel(frame)
++    horizon = max((dt for dt, _, _ in frame["ahead"]), default=0)
++
++    for dt, item_lane, kind in frame["ahead"]:
++        points = COIN_POINTS
++        if kind == "fuel":
++            fuel_at_pickup = fuel - dt * FUEL_DRAIN
++            if fuel_at_pickup <= LOW_FUEL:
++                points = (horizon + 1) * COIN_POINTS + 1
++            elif fuel_at_pickup <= TOP_UP_LEVEL:
++                points = COIN_POINTS + 1  # Trade up to one coin when at least half the can fits.
++            else:
++                points = 1  # Prefer the can when it costs no coins.
++        rewards[dt] = item_lane, points
++
++    # Work backward so each lane includes the best continuation reachable in one move.
++    scores = [0] * LANES
++    for dt in range(horizon, -1, -1):
++        if dt in rewards:
++            item_lane, points = rewards[dt]
++            scores[item_lane] += points
++        if dt > 0:
++            scores = [max(scores[max(0, i - 1):i + 2]) for i in range(LANES)]
++
++    neighbors = range(max(0, lane - 1), min(LANES, lane + 2))
++    return max(neighbors, key=lambda i: (scores[i], -abs(i - lane)))

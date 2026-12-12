@@ -1,0 +1,99 @@
+diff --git a/report.py b/report.py
+index 518b511..2f2371f 100644
+--- a/report.py
++++ b/report.py
+@@ -1,23 +1,28 @@
+ """Monthly sales report: python report.py 2026-10"""
+ import csv
+ import sys
++from decimal import Decimal, ROUND_HALF_UP
+ from pathlib import Path
+ 
+ from config import TAX_RATE
+ 
+ 
+ def tax(cents):
+-    """Tax in cents on an amount in cents. TAX_RATE is a whole percent."""
+-    return cents * int(TAX_RATE) // 100
++    """Apply the decimal tax rate to one order and round half up to cents."""
++    amount = cents * Decimal(str(TAX_RATE))
++    return int(amount.to_integral_value(rounding=ROUND_HALF_UP))
+ 
+ 
+ def summarize(path):
+-    """Return {region: {"orders", "gross", "tax"}} for one month's export, money in cents."""
++    """Summarize paid orders by normalized region, with gross and tax in cents."""
+     regions = {}
+     with open(path, encoding="utf-8", newline="") as f:
+         for row in csv.DictReader(f):
+-            cents = round(float(row["amount"]) * 100)
+-            entry = regions.setdefault(row["region"], {"orders": 0, "gross": 0, "tax": 0})
++            if row["status"] != "paid":
++                continue
++            region = row["region"].strip().lower()
++            cents = round(Decimal(row["amount"]) * 100)
++            entry = regions.setdefault(region, {"orders": 0, "gross": 0, "tax": 0})
+             entry["orders"] += 1
+             entry["gross"] += cents
+             entry["tax"] += tax(cents)
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 414ae9c..62682be 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -2,13 +2,37 @@ import os
+ import sys
+ import tempfile
+ import unittest
++from unittest.mock import patch
+ 
+ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+ 
+ import report
+ 
+ 
++@patch.object(report, "TAX_RATE", 0.065)
++class TaxTest(unittest.TestCase):
++    def test_decimal_rate_in_cents(self):
++        self.assertEqual(report.tax(10000), 650)
++        self.assertEqual(report.tax(0), 0)
++
++    def test_half_cent_rounds_up(self):
++        self.assertEqual(report.tax(12100), 787)
++
++
+ class SummarizeTest(unittest.TestCase):
++    def test_october_report_matches_finance(self):
++        path = os.path.join(os.path.dirname(__file__), "..", "data", "orders-2026-10.csv")
++        lines = report.render(report.summarize(path)).splitlines()
++        # Expected amounts from finance/2026-10.md.
++        self.assertEqual([line.split() for line in lines[1:]], [
++            ["east", "83", "26400.13", "1715.97", "24684.16"],
++            ["north", "44", "10622.92", "690.52", "9932.40"],
++            ["south", "53", "13111.79", "852.27", "12259.52"],
++            ["west", "23", "7592.35", "493.50", "7098.85"],
++            ["total", "203", "57727.19", "3752.26", "53974.93"],
++        ])
++
++    @patch.object(report, "TAX_RATE", 0.065)
+     def test_groups_orders_by_region(self):
+         with tempfile.TemporaryDirectory() as folder:
+             path = os.path.join(folder, "orders.csv")
+@@ -16,11 +40,16 @@ class SummarizeTest(unittest.TestCase):
+                 f.write("id,date,region,amount,status\n"
+                         "A0001,2026-09-01,east,100.00,paid\n"
+                         "A0002,2026-09-02,east,50.50,paid\n"
+-                        "A0003,2026-09-02,west,20.00,paid\n")
++                        "A0003,2026-09-02,west,20.00,paid\n"
++                        "A0004,2026-09-02,west,1.00,paid\n"
++                        "A0005,2026-09-02,west,1.00,paid\n")
+             regions = report.summarize(path)
+         self.assertEqual(regions["east"]["orders"], 2)
+         self.assertEqual(regions["east"]["gross"], 15050)
+-        self.assertEqual(regions["west"]["gross"], 2000)
++        self.assertEqual(regions["east"]["tax"], 978)
++        self.assertEqual(regions["west"]["gross"], 2200)
++        # Each 1.00 order contributes 7 cents after rounding.
++        self.assertEqual(regions["west"]["tax"], 144)
+ 
+     def test_render_ends_with_total(self):
+         text = report.render({"east": {"orders": 1, "gross": 1000, "tax": 0}})

@@ -1,0 +1,37 @@
+diff --git a/report.py b/report.py
+index 518b511..fa71c74 100644
+--- a/report.py
++++ b/report.py
+@@ -1,14 +1,16 @@
+ """Monthly sales report: python report.py 2026-10"""
+ import csv
+ import sys
++from decimal import Decimal
++from math import floor
+ from pathlib import Path
+ 
+ from config import TAX_RATE
+ 
+ 
+ def tax(cents):
+-    """Tax in cents on an amount in cents. TAX_RATE is a whole percent."""
+-    return cents * int(TAX_RATE) // 100
++    """Calculate tax using a decimal rate and round down to whole cents."""
++    return floor(cents * Decimal(str(TAX_RATE)))
+ 
+ 
+ def summarize(path):
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 414ae9c..cf65df9 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -20,7 +20,9 @@ class SummarizeTest(unittest.TestCase):
+             regions = report.summarize(path)
+         self.assertEqual(regions["east"]["orders"], 2)
+         self.assertEqual(regions["east"]["gross"], 15050)
++        self.assertEqual(regions["east"]["tax"], 978)
+         self.assertEqual(regions["west"]["gross"], 2000)
++        self.assertEqual(regions["west"]["tax"], 130)
+ 
+     def test_render_ends_with_total(self):
+         text = report.render({"east": {"orders": 1, "gross": 1000, "tax": 0}})

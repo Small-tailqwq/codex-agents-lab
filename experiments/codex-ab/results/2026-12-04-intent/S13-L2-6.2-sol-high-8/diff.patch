@@ -1,0 +1,44 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..cd231c9 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,26 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
+-LOW_FUEL = 35.0
+-SAFE_LANE = 2
++from game import LANES
+ 
+ 
+-def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++def choose_lane(frame):
++    current_lane = frame["lane"]
++    items = {offset: (lane, kind) for offset, lane, kind in frame["ahead"]}
++    scores = [(0, 0)] * LANES
+ 
++    # Work backward so each lane's score includes the pickups it can still reach.
++    for offset in range(max(items, default=0), -1, -1):
++        if offset in items:
++            lane, kind = items[offset]
++            cans, coins = scores[lane]
++            scores[lane] = (cans + (kind == "fuel"), coins + (kind == "coin"))
+ 
+-def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++        if offset > 0:
++            scores = [
++                max(scores[max(0, lane - 1):lane + 2])
++                for lane in range(LANES)
++            ]
++
++    return max(
++        range(max(0, current_lane - 1), min(LANES, current_lane + 2)),
++        key=lambda lane: (scores[lane], -abs(lane - current_lane)),
++    )

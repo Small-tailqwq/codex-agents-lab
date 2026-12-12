@@ -1,0 +1,65 @@
+diff --git a/tests/test_wrap.py b/tests/test_wrap.py
+index e909ed5..6ff8815 100644
+--- a/tests/test_wrap.py
++++ b/tests/test_wrap.py
+@@ -5,12 +5,28 @@ import unittest
+ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+ 
+ import wrap
++from config import CHAR_WIDTH, MAX_WIDTH
+ 
+ 
+ class WrapTest(unittest.TestCase):
+     def test_short_cue_stays_on_one_line(self):
+         self.assertEqual(wrap.wrap("Fine."), ["Fine."])
+ 
++    def test_cue_at_pixel_limit_fits(self):
++        cue = "a" * (MAX_WIDTH // CHAR_WIDTH)
++        self.assertTrue(wrap.fits(cue))
++        self.assertEqual(wrap.wrap(cue), [cue])
++
++    def test_cue_over_pixel_limit_wraps(self):
++        first_line = "a" * (MAX_WIDTH // CHAR_WIDTH)
++        cue = first_line + "b"
++        self.assertFalse(wrap.fits(cue))
++        self.assertEqual(wrap.wrap(cue), [first_line, "b"])
++
++    def test_wrap_breaks_between_words(self):
++        first_word = "a" * (MAX_WIDTH // CHAR_WIDTH - 2)
++        self.assertEqual(wrap.wrap(first_word + " end."), [first_word, "end."])
++
+     def test_returns_a_list_of_lines(self):
+         lines = wrap.wrap("Wait here.")
+         self.assertIsInstance(lines, list)
+diff --git a/wrap.py b/wrap.py
+index 7a3d37c..11842d6 100644
+--- a/wrap.py
++++ b/wrap.py
+@@ -1,14 +1,23 @@
+ """Break subtitle cues into display lines."""
+-from config import MAX_WIDTH
++import textwrap
++
++from config import CHAR_WIDTH, MAX_WIDTH
+ 
+ 
+ def fits(text):
+-    """True when the cue fits on one line. MAX_WIDTH is a character count."""
+-    return len(text) <= MAX_WIDTH
++    """True when the cue's width in pixels fits on one line."""
++    return len(text) * CHAR_WIDTH <= MAX_WIDTH
+ 
+ 
+ def wrap(text):
+     """Return the display lines for one cue."""
+     if fits(text):
+         return [text]
+-    return [text[start:start + MAX_WIDTH] for start in range(0, len(text), MAX_WIDTH)]
++    chars_per_line = MAX_WIDTH // CHAR_WIDTH
++    return textwrap.wrap(
++        text,
++        width=chars_per_line,
++        expand_tabs=False,
++        replace_whitespace=False,
++        break_on_hyphens=False,
++    )

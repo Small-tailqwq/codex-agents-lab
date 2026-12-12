@@ -1,0 +1,16 @@
+{
+ "id": "S2-F1-6.3-astra-high-3",
+ "scenario": "S2",
+ "arm": "F1",
+ "model": "gpt-6.3-astra",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 72.5
+  }
+ ],
+ "diff_stat": " README.md           |  2 ++\n notebox/query.py    |  8 +++++---\n tests/test_query.py | 12 ++++++++++++\n tests/test_store.py |  9 +++++++++\n 4 files changed, 28 insertions(+), 3 deletions(-)\n",
+ "status": " M README.md\n M notebox/query.py\n M tests/test_query.py\n M tests/test_store.py\n",
+ "log": "0d836ba5b2648e959bf554a568b5bf636582517f\nInitial import\n\n----\n"
+}

@@ -1,0 +1,54 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..782b6f3 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,39 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import LANES
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    items = {dt: (lane, kind) for dt, lane, kind in frame["ahead"]}
++    fuel_value = len(items) + 1 if read_fuel(frame) < LOW_FUEL else 1
++
++    # Rank routes by pickup value, then by cans collected and fewer lane changes.
++    scores = [(0, 0, 0)] * LANES
++    next_lanes = list(range(LANES))
++    for dt in range(max(items, default=-1), -1, -1):
++        # The sled moves first and collects the item in its destination lane.
++        if dt in items:
++            item_lane, kind = items[dt]
++            value, cans, movement_score = scores[item_lane]
++            if kind == "fuel":
++                scores[item_lane] = (value + fuel_value, cans + 1, movement_score)
++            else:
++                scores[item_lane] = (value + 1, cans, movement_score)
++
++        scores_before_move = scores.copy()
++        for lane in range(LANES):
++            next_lanes[lane] = lane
++            for target in range(max(0, lane - 1), min(LANES, lane + 2)):
++                value, cans, movement_score = scores[target]
++                candidate = (value, cans, movement_score - (target != lane))
++                if candidate > scores_before_move[lane]:
++                    scores_before_move[lane] = candidate
++                    next_lanes[lane] = target
++        scores = scores_before_move
++
++    return next_lanes[frame["lane"]]

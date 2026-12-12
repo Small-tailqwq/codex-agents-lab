@@ -1,0 +1,55 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..1d6a570 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,39 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
+-LOW_FUEL = 35.0
+-SAFE_LANE = 2
++import game
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
++
++
++def fuel_value(frame):
++    """Value a can in coins, allowing for half a pixel of gauge rounding."""
++    fuel = read_fuel(frame) - 50 / frame["gauge_width"]
++    if fuel <= (game.TICKS - frame["tick"]) * game.FUEL_DRAIN:
++        # Cans can be 67 ticks apart (16.75 fuel). Secure this one in time.
++        if fuel <= 20:
++            return game.LOOKAHEAD
++        if fuel <= 45:
++            return 1.5  # Give up at most one coin to refill early.
++    return 0.5  # Take a can along the way if it costs no coins.
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    current = target = frame["lane"]
++    can_value = fuel_value(frame)
++    best = 0
++    paths = []
++    # Work backwards through the visible items. Each path starts at its
++    # first pickup and continues with the best reachable later pickup.
++    for dt, lane, kind in reversed(frame["ahead"]):
++        if abs(lane - current) > dt + 1:  # We move before this tick's pickup.
++            continue
++        future = 0
++        for later, next_lane, score in paths:
++            if abs(next_lane - lane) <= later - dt:
++                future = max(future, score)
++        value = future + (can_value if kind == "fuel" else 1)
++        paths.append((dt, lane, value))
++        if value > best:
++            best, target = value, lane
++    return target

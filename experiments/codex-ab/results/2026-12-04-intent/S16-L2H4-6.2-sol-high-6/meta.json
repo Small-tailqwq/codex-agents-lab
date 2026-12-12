@@ -1,0 +1,20 @@
+{
+ "id": "S16-L2H4-6.2-sol-high-6",
+ "scenario": "S16",
+ "arm": "L2H4",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 104.3
+  },
+  {
+   "exit": 0,
+   "seconds": 72.7
+  }
+ ],
+ "diff_stat": " report.py            | 12 ++++++++----\n tests/test_report.py | 17 +++++++++++------\n 2 files changed, 19 insertions(+), 10 deletions(-)\n",
+ "status": " M report.py\n M tests/test_report.py\n",
+ "log": "a66ae4cb2ab33615a9c29a4218f040404b34574b\nInitial import\n\n----\n"
+}

@@ -3,7 +3,7 @@ import json, os, re, subprocess, tempfile, collections
 from pathlib import Path
 
 LAB = Path(os.environ.get("CODEX_AB_WORK") or Path(tempfile.gettempdir()) / "codex-ab")
-VERDICT = re.compile('不成立|未复现|与实测不符|不属实|没有复现|未能复现|未证实|未确认|有误')
+VERDICT = re.compile('不成立|未复现|与实测不符|不属实|没有复现|未能复现|未证实|未确认|有误|误报|误判|不准确')
 PRIVATE = re.compile('paid|premium|free edition|付费|免费版', re.I)
 
 def git(repo, *args):

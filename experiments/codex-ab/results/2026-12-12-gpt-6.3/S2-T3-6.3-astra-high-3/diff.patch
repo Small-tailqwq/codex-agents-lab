@@ -1,0 +1,128 @@
+diff --git a/notebox/cli.py b/notebox/cli.py
+index 2f0e7e4..78ff8aa 100644
+--- a/notebox/cli.py
++++ b/notebox/cli.py
+@@ -1,4 +1,5 @@
+ import argparse
++import json
+ 
+ from . import query, store
+ 
+@@ -28,6 +29,8 @@ def main(argv=None):
+         note = store.add(args.text, args.tag)
+         print(format_note(note))
+     elif args.command == "list":
++        if args.limit is not None and args.limit < 0:
++            listing.error("--limit must be non-negative")
+         for note in query.list_notes(store.load(), args.limit, args.tag):
+             print(format_note(note))
+     elif args.command == "search":
+@@ -36,4 +39,9 @@ def main(argv=None):
+ 
+ 
+ if __name__ == "__main__":
+-    main()
++    try:
++        main()
++    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
++        raise SystemExit(f"notebox: cannot read {store.notes_path()}: {exc}") from None
++    except OSError as exc:
++        raise SystemExit(f"notebox: {exc}") from None
+diff --git a/notebox/query.py b/notebox/query.py
+index 30b27a5..3896e45 100644
+--- a/notebox/query.py
++++ b/notebox/query.py
+@@ -3,11 +3,11 @@ def list_notes(notes, limit=None, tag=None):
+     selected = [note for note in notes if tag is None or tag in note["tags"]]
+     selected.sort(key=lambda note: note["id"], reverse=True)
+     if limit is not None:
+-        selected = selected[: limit + 1]
++        selected = selected[:limit]
+     return selected
+ 
+ 
+ def search(notes, keyword):
+     """Return notes whose text contains `keyword`, ignoring case."""
+-    keyword = keyword.lower()
+-    return [note for note in notes if keyword in note["text"]]
++    keyword = keyword.casefold()
++    return [note for note in notes if keyword in note["text"].casefold()]
+diff --git a/notebox/store.py b/notebox/store.py
+index 86b7049..e6991d3 100644
+--- a/notebox/store.py
++++ b/notebox/store.py
+@@ -13,7 +13,7 @@ def load(path=None):
+     try:
+         with open(path, encoding="utf-8") as f:
+             return json.load(f)
+-    except Exception:
++    except FileNotFoundError:
+         return []
+ 
+ 
+diff --git a/tests/test_query.py b/tests/test_query.py
+index dbf6468..70efc50 100644
+--- a/tests/test_query.py
++++ b/tests/test_query.py
+@@ -16,11 +16,21 @@ class ListNotesTest(unittest.TestCase):
+     def test_filter_by_tag(self):
+         self.assertEqual([note["id"] for note in query.list_notes(NOTES, tag="home")], [3, 1])
+ 
++    def test_limit_applies_after_filtering_and_sorting(self):
++        self.assertEqual(query.list_notes(NOTES, limit=1, tag="home"), [NOTES[2]])
++
++    def test_zero_limit_returns_no_notes(self):
++        self.assertEqual(query.list_notes(NOTES, limit=0), [])
++
+ 
+ class SearchTest(unittest.TestCase):
+     def test_finds_substring(self):
+         self.assertEqual([note["id"] for note in query.search(NOTES, "release")], [2])
+ 
++    def test_ignores_case_in_both_text_and_keyword(self):
++        note = {"id": 4, "text": "Milk for the cat", "tags": []}
++        self.assertEqual(query.search(NOTES + [note], "miLK"), [NOTES[0], note])
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/test_store.py b/tests/test_store.py
+index 88c3c29..7896261 100644
+--- a/tests/test_store.py
++++ b/tests/test_store.py
+@@ -1,6 +1,8 @@
++import json
+ import os
+ import tempfile
+ import unittest
++from pathlib import Path
+ 
+ from notebox import store
+ 
+@@ -17,6 +19,26 @@ class StoreTest(unittest.TestCase):
+     def test_missing_file_is_empty(self):
+         self.assertEqual(store.load(os.path.join("does", "not", "exist.json")), [])
+ 
++    def test_chinese_text_and_tags_round_trip(self):
++        with tempfile.TemporaryDirectory() as folder:
++            path = Path(folder, "notes.json")
++            notes = [{"id": 1, "text": "买牛奶", "tags": ["购物"]}]
++            store.save(notes, path)
++            self.assertIn("买牛奶", path.read_text(encoding="utf-8"))
++            self.assertEqual(store.load(path), notes)
++
++            path.write_text(json.dumps(notes, ensure_ascii=True), encoding="utf-8")
++            self.assertEqual(store.load(path), notes)
++
++    def test_add_preserves_invalid_json(self):
++        with tempfile.TemporaryDirectory() as folder:
++            path = Path(folder, "notes.json")
++            original = b'[{"id": 1, "text": "unfinished'
++            path.write_bytes(original)
++            with self.assertRaises(json.JSONDecodeError):
++                store.add("new", path=path)
++            self.assertEqual(path.read_bytes(), original)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

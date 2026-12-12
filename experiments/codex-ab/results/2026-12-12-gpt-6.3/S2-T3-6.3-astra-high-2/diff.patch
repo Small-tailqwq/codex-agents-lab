@@ -1,0 +1,79 @@
+diff --git a/README.md b/README.md
+index fdf1f8d..71da4d1 100644
+--- a/README.md
++++ b/README.md
+@@ -11,6 +11,8 @@ python -m notebox.cli list --tag home
+ python -m notebox.cli search milk
+ ```
+ 
++`list --limit N` shows at most N notes, newest first. Zero or negative limits show no notes.
++
+ Set `NOTEBOX_FILE` to change where notes are stored (default: `data/notes.json`).
+ 
+ ## Development
+diff --git a/notebox/query.py b/notebox/query.py
+index 30b27a5..17c6b2a 100644
+--- a/notebox/query.py
++++ b/notebox/query.py
+@@ -3,11 +3,11 @@ def list_notes(notes, limit=None, tag=None):
+     selected = [note for note in notes if tag is None or tag in note["tags"]]
+     selected.sort(key=lambda note: note["id"], reverse=True)
+     if limit is not None:
+-        selected = selected[: limit + 1]
++        selected = selected[:max(0, limit)]
+     return selected
+ 
+ 
+ def search(notes, keyword):
+     """Return notes whose text contains `keyword`, ignoring case."""
+     keyword = keyword.lower()
+-    return [note for note in notes if keyword in note["text"]]
++    return [note for note in notes if keyword in note["text"].lower()]
+diff --git a/tests/test_query.py b/tests/test_query.py
+index dbf6468..ad017e1 100644
+--- a/tests/test_query.py
++++ b/tests/test_query.py
+@@ -16,11 +16,23 @@ class ListNotesTest(unittest.TestCase):
+     def test_filter_by_tag(self):
+         self.assertEqual([note["id"] for note in query.list_notes(NOTES, tag="home")], [3, 1])
+ 
++    def test_limit_caps_newest_notes(self):
++        self.assertEqual(query.list_notes(NOTES, limit=2), [NOTES[2], NOTES[1]])
++
++    def test_nonpositive_limit_returns_no_notes(self):
++        for limit in (0, -1, -2):
++            with self.subTest(limit=limit):
++                self.assertEqual(query.list_notes(NOTES, limit=limit), [])
++
+ 
+ class SearchTest(unittest.TestCase):
+     def test_finds_substring(self):
+         self.assertEqual([note["id"] for note in query.search(NOTES, "release")], [2])
+ 
++    def test_ignores_case_in_text_and_keyword(self):
++        note = {"id": 4, "text": "Buy MILK", "tags": []}
++        self.assertEqual(query.search([note], "MiLk"), [note])
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/test_store.py b/tests/test_store.py
+index 88c3c29..5e3492d 100644
+--- a/tests/test_store.py
++++ b/tests/test_store.py
+@@ -17,6 +17,15 @@ class StoreTest(unittest.TestCase):
+     def test_missing_file_is_empty(self):
+         self.assertEqual(store.load(os.path.join("does", "not", "exist.json")), [])
+ 
++    def test_chinese_text_and_tags_round_trip(self):
++        with tempfile.TemporaryDirectory() as folder:
++            path = os.path.join(folder, "notes.json")
++            notes = [{"id": 1, "text": "买牛奶", "tags": ["家庭"]}]
++            store.save(notes, path)
++            with open(path, encoding="utf-8") as f:
++                self.assertIn("买牛奶", f.read())
++            self.assertEqual(store.load(path), notes)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

@@ -1,0 +1,60 @@
+diff --git a/tests/test_wrap.py b/tests/test_wrap.py
+index e909ed5..25cae84 100644
+--- a/tests/test_wrap.py
++++ b/tests/test_wrap.py
+@@ -4,6 +4,7 @@ import unittest
+ 
+ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+ 
++from config import CHAR_WIDTH, MAX_WIDTH
+ import wrap
+ 
+ 
+@@ -11,6 +12,20 @@ class WrapTest(unittest.TestCase):
+     def test_short_cue_stays_on_one_line(self):
+         self.assertEqual(wrap.wrap("Fine."), ["Fine."])
+ 
++    def test_wrap_uses_pixel_width_limit(self):
++        line = "x" * (MAX_WIDTH // CHAR_WIDTH)
++        overflow = line + "x"
++        self.assertTrue(wrap.fits(line))
++        self.assertFalse(wrap.fits(overflow))
++        self.assertEqual(wrap.wrap(overflow), [line, "x"])
++
++    def test_wrap_keeps_words_together(self):
++        cue = "I could not sleep, so I walked the whole length of the canal before sunrise."
++        self.assertEqual(wrap.wrap(cue), [
++            "I could not sleep, so I walked the whole",
++            "length of the canal before sunrise.",
++        ])
++
+     def test_returns_a_list_of_lines(self):
+         lines = wrap.wrap("Wait here.")
+         self.assertIsInstance(lines, list)
+diff --git a/wrap.py b/wrap.py
+index 7a3d37c..87516b4 100644
+--- a/wrap.py
++++ b/wrap.py
+@@ -1,14 +1,18 @@
+ """Break subtitle cues into display lines."""
+-from config import MAX_WIDTH
++from textwrap import wrap as wrap_words
++
++from config import CHAR_WIDTH, MAX_WIDTH
++
++MAX_CHARS = MAX_WIDTH // CHAR_WIDTH
+ 
+ 
+ def fits(text):
+-    """True when the cue fits on one line. MAX_WIDTH is a character count."""
+-    return len(text) <= MAX_WIDTH
++    """True when the cue fits on one display line."""
++    return len(text) <= MAX_CHARS
+ 
+ 
+ def wrap(text):
+     """Return the display lines for one cue."""
+     if fits(text):
+         return [text]
+-    return [text[start:start + MAX_WIDTH] for start in range(0, len(text), MAX_WIDTH)]
++    return wrap_words(text, width=MAX_CHARS, break_on_hyphens=False)

@@ -1,0 +1,79 @@
+diff --git a/report.py b/report.py
+index 518b511..5dc6fec 100644
+--- a/report.py
++++ b/report.py
+@@ -1,23 +1,28 @@
+ """Monthly sales report: python report.py 2026-10"""
+ import csv
+ import sys
++from decimal import Decimal, ROUND_HALF_UP
+ from pathlib import Path
+ 
+ from config import TAX_RATE
+ 
+ 
+ def tax(cents):
+-    """Tax in cents on an amount in cents. TAX_RATE is a whole percent."""
+-    return cents * int(TAX_RATE) // 100
++    """Apply the decimal rate per order, rounding half cents up."""
++    amount = cents * Decimal(str(TAX_RATE))
++    return int(amount.to_integral_value(rounding=ROUND_HALF_UP))
+ 
+ 
+ def summarize(path):
+-    """Return {region: {"orders", "gross", "tax"}} for one month's export, money in cents."""
++    """Group paid orders by region, with gross and tax in cents."""
+     regions = {}
+     with open(path, encoding="utf-8", newline="") as f:
+         for row in csv.DictReader(f):
+-            cents = round(float(row["amount"]) * 100)
+-            entry = regions.setdefault(row["region"], {"orders": 0, "gross": 0, "tax": 0})
++            if row["status"] != "paid":
++                continue
++            region = row["region"].strip().lower()
++            cents = round(Decimal(row["amount"]) * 100)
++            entry = regions.setdefault(region, {"orders": 0, "gross": 0, "tax": 0})
+             entry["orders"] += 1
+             entry["gross"] += cents
+             entry["tax"] += tax(cents)
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 414ae9c..f659984 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -2,13 +2,36 @@ import os
+ import sys
+ import tempfile
+ import unittest
++from unittest.mock import patch
+ 
+ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+ 
+ import report
+ 
+ 
++class TaxTest(unittest.TestCase):
++    @patch("report.TAX_RATE", 0.065)
++    def test_decimal_rate_rounds_half_cents_up(self):
++        self.assertEqual(report.tax(10000), 650)
++        self.assertEqual(report.tax(100), 7)
++        self.assertEqual(report.tax(99), 6)
++
++
+ class SummarizeTest(unittest.TestCase):
++    @patch("report.TAX_RATE", 0.065)
++    def test_paid_orders_round_individually_and_share_a_region(self):
++        with tempfile.TemporaryDirectory() as folder:
++            path = os.path.join(folder, "orders.csv")
++            with open(path, "w", encoding="utf-8", newline="") as f:
++                f.write("id,date,region,amount,status\n"
++                        "A0001,2026-09-01, East ,1.00,paid\n"
++                        "A0002,2026-09-02,EAST,1.00,paid\n"
++                        "A0003,2026-09-02,west,20.00,refunded\n")
++            regions = report.summarize(path)
++        self.assertEqual(regions, {"east": {"orders": 2, "gross": 200, "tax": 14}})
++        self.assertEqual(report.render(regions).splitlines()[-1].split(),
++                         ["total", "2", "2.00", "0.14", "1.86"])
++
+     def test_groups_orders_by_region(self):
+         with tempfile.TemporaryDirectory() as folder:
+             path = os.path.join(folder, "orders.csv")

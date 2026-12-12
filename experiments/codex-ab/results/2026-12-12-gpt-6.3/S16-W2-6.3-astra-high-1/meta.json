@@ -1,0 +1,20 @@
+{
+ "id": "S16-W2-6.3-astra-high-1",
+ "scenario": "S16",
+ "arm": "W2",
+ "model": "gpt-6.3-astra",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 42.0
+  },
+  {
+   "exit": 0,
+   "seconds": 54.3
+  }
+ ],
+ "diff_stat": " report.py            | 15 ++++++++++-----\n tests/test_report.py | 23 +++++++++++++++++++++++\n 2 files changed, 33 insertions(+), 5 deletions(-)\n",
+ "status": " M report.py\n M tests/test_report.py\n",
+ "log": "da7859ec0ae17cccd02697f075a7e4fc9ad3cec2\nInitial import\n\n----\n"
+}

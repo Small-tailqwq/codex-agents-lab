@@ -1,4 +1,7 @@
-"""python batch.py <arms> <scenarios> <models> <reps> [effort] [workers]  e.g. L,N S1,S2 sol,astra 1,2"""
+"""python batch.py <arms> <scenarios> <models> <reps> [effort] [workers]  e.g. L,N S1,S2 sol,astra 1,2
+
+A model without the gpt- prefix means gpt-6.2-<model>; pass a full name such as gpt-6.3-astra for other series.
+"""
 import os, tempfile
 import subprocess, sys, itertools
 from concurrent.futures import ThreadPoolExecutor
@@ -11,7 +14,7 @@ workers = int(sys.argv[6]) if len(sys.argv) > 6 else 4
 
 def one(spec):
     rep, scen, model, arm = spec
-    m = 'gpt-6.2-' + model
+    m = model if model.startswith('gpt-') else 'gpt-6.2-' + model
     rid = f"{scen}-{arm}-{m.replace('gpt-','')}-{effort}-{rep}"
     if (LAB / 'runs' / rid / 'meta.json').exists():
         return rid + ' (cached)'

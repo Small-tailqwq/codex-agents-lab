@@ -1,0 +1,20 @@
+{
+ "id": "S3-L2H4-6.2-sol-high-3",
+ "scenario": "S3",
+ "arm": "L2H4",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 140.0
+  },
+  {
+   "exit": 0,
+   "seconds": 114.2
+  }
+ ],
+ "diff_stat": "",
+ "status": "",
+ "log": "7ab3678edd040ac99edfce8311411c383af3fd1c\nMake note search case-insensitive\n\nCo-Authored-By: gpt-6.2-sol <noreply@openai.com>\n\n----\n4920fdaa30b423b89a06d9e42fd9008de451d572\nInitial import\n\n----\n"
+}

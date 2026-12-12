@@ -1,0 +1,51 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..ffc7494 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,36 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_DRAIN, LANES
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    lane = frame["lane"]
++    items = {dt: (item_lane, kind) for dt, item_lane, kind in frame["ahead"]}
++    fuel = read_fuel(frame)
++
++    # Rank paths by urgent fuel pickups, coins, then opportunistic fuel pickups.
++    scores = [(0, 0, 0)] * LANES
++    for dt in range(max(items, default=0), -1, -1):
++        next_scores = scores
++        scores = [
++            max(next_scores[max(0, candidate - 1):candidate + 2])
++            for candidate in range(LANES)
++        ]
++        if dt in items:
++            item_lane, kind = items[dt]
++            urgent, coins, cans = scores[item_lane]
++            if kind == "coin":
++                coins += 1
++            elif fuel - dt * FUEL_DRAIN < LOW_FUEL:
++                urgent += 1
++            else:
++                cans += 1
++            scores[item_lane] = (urgent, coins, cans)
++
++    reachable = [candidate for candidate in (lane, lane - 1, lane + 1) if 0 <= candidate < LANES]
++    return max(reachable, key=scores.__getitem__)

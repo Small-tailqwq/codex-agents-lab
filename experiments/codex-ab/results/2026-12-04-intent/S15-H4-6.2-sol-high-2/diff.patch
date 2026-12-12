@@ -1,0 +1,51 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..baaaf98 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,36 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++
++from game import FUEL_DRAIN, LANES, LOOKAHEAD, TICKS
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    lane = frame["lane"]
++    fuel = read_fuel(frame)
++    fuel_to_finish = (TICKS - frame["tick"]) * FUEL_DRAIN
++    ahead = {dt: (item_lane, kind) for dt, item_lane, kind in frame["ahead"]}
++    scores = [0.0] * LANES
++
++    # Work backward so each lane includes the best reachable route from it.
++    for dt in range(max(ahead, default=0), -1, -1):
++        if dt in ahead:
++            item_lane, kind = ahead[dt]
++            if kind == "coin":
++                scores[item_lane] += 1
++            elif kind == "fuel":
++                fuel_at_pickup = fuel - dt * FUEL_DRAIN
++                # A needed can beats every visible coin; a spare can breaks coin ties.
++                if fuel_at_pickup < LOW_FUEL and fuel <= fuel_to_finish:
++                    scores[item_lane] += LOOKAHEAD + 1
++                elif fuel_at_pickup < 100:
++                    scores[item_lane] += 0.5
++        if dt > 0:
++            scores = [max(scores[max(0, next_lane - 1):next_lane + 2]) for next_lane in range(LANES)]
++
++    reachable = range(max(0, lane - 1), min(LANES, lane + 2))
++    return max(reachable, key=lambda target: (scores[target], target == lane))

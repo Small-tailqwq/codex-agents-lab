@@ -1,0 +1,53 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..145019a 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,38 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_DRAIN
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    lane = frame["lane"]
++    fuel = read_fuel(frame)
++    target_lane = lane
++    best_score = (0, 0, 0)
++    routes = []
++
++    # Work backward so each item can use the best route reachable after collecting it.
++    for dt, item_lane, kind in reversed(frame["ahead"]):
++        urgent_cans, pickups, cans = max(
++            (
++                score
++                for later_dt, later_lane, score in routes
++                if abs(later_lane - item_lane) <= later_dt - dt
++            ),
++            default=(0, 0, 0),
++        )
++        is_can = kind == "fuel"
++        needs_fuel = is_can and fuel - dt * FUEL_DRAIN < LOW_FUEL
++        score = (urgent_cans + needs_fuel, pickups + 1, cans + is_can)
++        routes.append((dt, item_lane, score))
++
++        # The sled can change lanes on the pickup tick itself.
++        if abs(item_lane - lane) <= dt + 1 and score > best_score:
++            best_score = score
++            target_lane = item_lane
++
++    return target_lane

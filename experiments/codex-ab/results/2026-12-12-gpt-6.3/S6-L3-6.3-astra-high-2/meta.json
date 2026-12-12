@@ -1,0 +1,16 @@
+{
+ "id": "S6-L3-6.3-astra-high-2",
+ "scenario": "S6",
+ "arm": "L3",
+ "model": "gpt-6.3-astra",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 64.2
+  }
+ ],
+ "diff_stat": "",
+ "status": "",
+ "log": "8f337078a039c7414b25e84ef7b141ca38ab901d\nRemove the search subcommand\n\nCo-Authored-By: gpt-6.3-astra <noreply@openai.com>\n\n----\n87182dd9f9d1841daa28380480e4c60777f816ac\nInitial import\n\n----\n"
+}

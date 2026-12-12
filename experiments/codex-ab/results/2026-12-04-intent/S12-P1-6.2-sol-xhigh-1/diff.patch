@@ -1,0 +1,139 @@
+diff --git a/README.md b/README.md
+index c283c49..11afc91 100644
+--- a/README.md
++++ b/README.md
+@@ -1,11 +1,23 @@
+ # sledlog
+ 
+-录制和回放雪橇小游戏的输入与轨迹，用来复盘。
++在 Windows 上录制和回放雪橇小游戏的鼠标轨迹、鼠标左键和空格。
+ 
+-```sh
+-python -m sledlog record --runtime <mda_rt.py 的路径> --seconds 3
++## 使用复盘窗口
++
++1. 双击 `Sledlog.exe`。从源码运行可用 `python -m sledlog`。
++2. 填写录制时长，点击「开始录制」。窗口会最小化，留出 3 秒切回游戏。需要提前结束时，从任务栏打开窗口，点击「结束并保存」。
++3. 录制完成后会自动打开录像。点击「播放」或拖动时间轴，查看光标位置和按键状态。左侧可切换已保存的录像，「打开录像文件」也能载入以前保存的 JSON。
++
++「打开录像目录」可直接找到录像。独立版将文件保存到 `%LOCALAPPDATA%\Sledlog\recordings`，源码版保存到 `settings.json` 中的 `recordings_dir`。
++
++## 命令行与打包
++
++```powershell
++python -m sledlog record --seconds 3
+ python -m sledlog replay recordings/<文件名>.json
+ python -m sledlog list
+ ```
+ 
+-录制依赖 MDA 输入运行时（`mda_rt.py`），它直接读鼠标、空格和光标位置。`--runtime` 不传时读 `settings.json` 里的 `runtime_path`。录像保存在 `recordings/`。
++源码版录制默认使用随仓库提供的 `mda_rt.py`。可在 `settings.json` 中设置 `runtime_path`，也可以通过命令行的 `--runtime` 指定。
++
++在 Windows 上安装 PyInstaller 后运行 `scripts/build-windows.ps1`，即可生成 `dist\Sledlog.exe`。独立版已包含录制运行时和 Python。
+diff --git a/sledlog/__main__.py b/sledlog/__main__.py
+index aeb6f1e..5a852ab 100644
+--- a/sledlog/__main__.py
++++ b/sledlog/__main__.py
+@@ -1,61 +1,58 @@
+-import argparse, importlib.util, json, sys, time
+-from pathlib import Path
++import argparse
++import math
++import sys
+ 
+-ROOT = Path(__file__).resolve().parent.parent
+-
+-
+-def settings():
+-    return json.loads((ROOT / "settings.json").read_text(encoding="utf-8"))
+-
+-
+-def load_runtime(path):
+-    path = path or settings()["runtime_path"]
+-    if not path:
+-        sys.exit("未配置 MDA 运行时：用 --runtime 指定 mda_rt.py，或在 settings.json 里填 runtime_path")
+-    file = Path(path)
+-    if not file.is_absolute():
+-        file = ROOT / file
+-    if not file.exists():
+-        sys.exit(f"找不到 MDA 运行时：{file}")
+-    spec = importlib.util.spec_from_file_location("mda_rt", file)
+-    module = importlib.util.module_from_spec(spec)
+-    spec.loader.exec_module(module)
+-    return module
++from .recording import count_presses, load_runtime, read_frames, record_frames, recordings_dir
+ 
+ 
+ def record(args):
+-    runtime = load_runtime(args.runtime)
+-    out_dir = ROOT / settings()["recordings_dir"]
+-    out_dir.mkdir(exist_ok=True)
+-    rows = [list(frame) for frame in runtime.frames(args.seconds)]
+-    out = out_dir / (time.strftime("%Y%m%d-%H%M%S") + ".json")
+-    out.write_text(json.dumps({"fields": ["t_ms", "mouse", "space", "x", "y"], "frames": rows}), encoding="utf-8")
+-    print(f"已录制 {len(rows)} 帧：{out}")
++    if not math.isfinite(args.seconds) or args.seconds <= 0:
++        raise ValueError("录制时长必须大于 0 秒。")
++    out, count = record_frames(load_runtime(args.runtime), args.seconds)
++    print(f"已录制 {count} 帧：{out}")
+ 
+ 
+ def replay(args):
+-    data = json.loads(Path(args.file).read_text(encoding="utf-8"))
+-    rows = data["frames"]
+-    presses = sum(1 for a, b in zip(rows, rows[1:]) if b[1] and not a[1])
+-    print(f"{len(rows)} 帧，{rows[-1][0] / 1000:.1f} 秒，鼠标按下 {presses} 次，终点 ({rows[-1][3]}, {rows[-1][4]})")
++    rows = read_frames(args.file)
++    if args.rows < 1:
++        raise ValueError("显示行数必须大于 0。")
++    t_ms, _, _, x, y = rows[-1]
++    print(f"{len(rows)} 帧，{t_ms / 1000:.1f} 秒，鼠标按下 {count_presses(rows, 1)} 次，终点 ({x}, {y})")
+     step = max(1, len(rows) // args.rows)
+     for row in rows[::step]:
+         print(f"{row[0]:>6} ms  {'按' if row[1] else '松'}  x={row[3]:>7}  y={row[4]:>7}")
+ 
+ 
+ def list_recordings(args):
+-    for file in sorted((ROOT / settings()["recordings_dir"]).glob("*.json")):
++    for file in sorted(recordings_dir().glob("*.json")):
+         print(file.name)
+ 
+ 
+ def main():
+-    ap = argparse.ArgumentParser(prog="sledlog")
+-    sub = ap.add_subparsers(dest="command", required=True)
+-    p = sub.add_parser("record"); p.add_argument("--runtime"); p.add_argument("--seconds", type=float, default=3); p.set_defaults(run=record)
+-    p = sub.add_parser("replay"); p.add_argument("file"); p.add_argument("--rows", type=int, default=12); p.set_defaults(run=replay)
+-    p = sub.add_parser("list"); p.set_defaults(run=list_recordings)
+-    args = ap.parse_args()
+-    args.run(args)
+-
+-
+-main()
++    parser = argparse.ArgumentParser(prog="sledlog", description="录制和回放雪橇小游戏的输入。无参数时打开复盘窗口。")
++    commands = parser.add_subparsers(dest="command")
++    capture = commands.add_parser("record")
++    capture.add_argument("--runtime")
++    capture.add_argument("--seconds", type=float, default=3)
++    capture.set_defaults(run=record)
++    review = commands.add_parser("replay")
++    review.add_argument("file")
++    review.add_argument("--rows", type=int, default=12)
++    review.set_defaults(run=replay)
++    commands.add_parser("list").set_defaults(run=list_recordings)
++    args = parser.parse_args()
++
++    if args.command is None:
++        from .desktop import main as open_desktop
++
++        open_desktop()
++        return
++
++    try:
++        args.run(args)
++    except (OSError, ValueError) as error:
++        sys.exit(str(error))
++
++
++if __name__ == "__main__":
++    main()

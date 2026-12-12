@@ -1,0 +1,24 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..5f88126 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,17 +1,13 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
+-LOW_FUEL = 35.0
+ SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
++    if read_fuel(frame) < 100.0:
+         cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+         if cans:
+             return min(cans)[1]

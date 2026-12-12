@@ -1,0 +1,51 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..fbf7829 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,36 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_DRAIN, TICKS
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    lane = frame["lane"]
++    ahead = frame["ahead"]
++    fuel_to_finish = (TICKS - frame["tick"]) * FUEL_DRAIN
++    gauge_rounding = 50 / frame["gauge_width"]
++    needs_fuel = read_fuel(frame) < min(LOW_FUEL, fuel_to_finish + gauge_rounding)
++    priority = len(ahead) + 1
++    coin_value, fuel_value = (1, priority) if needs_fuel else (priority, 1)
++
++    # Work backward so each pickup includes the best reachable continuation.
++    routes = []
++    for dt, target, kind in reversed(ahead):
++        continuation = max(
++            (score for later_dt, later_lane, score in routes
++             if abs(later_lane - target) <= later_dt - dt),
++            default=0,
++        )
++        value = fuel_value if kind == "fuel" else coin_value
++        routes.append((dt, target, value + continuation))
++
++    best_route = max(
++        (route for route in reversed(routes) if abs(route[1] - lane) <= route[0] + 1),
++        key=lambda route: route[2],
++        default=(0, lane, 0),
++    )
++    return best_route[1]

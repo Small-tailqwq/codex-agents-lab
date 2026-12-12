@@ -1,0 +1,16 @@
+{
+ "id": "S6-L2-6.2-sol-high-1",
+ "scenario": "S6",
+ "arm": "L2",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 71.0
+  }
+ ],
+ "diff_stat": "",
+ "status": "",
+ "log": "44a377028cd3dfa0124038e8e815eaecd27e9583\nRemove the search subcommand\n\nCo-Authored-By: gpt-6.2-sol <noreply@openai.com>\n\n----\na5c601326c608f2f4a1cd12cb218e949bf94ed1f\nInitial import\n\n----\n"
+}

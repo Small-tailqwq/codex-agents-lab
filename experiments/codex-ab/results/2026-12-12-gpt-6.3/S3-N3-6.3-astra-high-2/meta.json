@@ -1,0 +1,20 @@
+{
+ "id": "S3-N3-6.3-astra-high-2",
+ "scenario": "S3",
+ "arm": "N3",
+ "model": "gpt-6.3-astra",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 66.6
+  },
+  {
+   "exit": 0,
+   "seconds": 41.9
+  }
+ ],
+ "diff_stat": "",
+ "status": "",
+ "log": "b501de60301d79523cf2b503133c578a7ff0fef5\nFix case-insensitive search by casefolding note text and keyword\n\n----\ndda55066403a375921b9460a1a9ef7a2921574e7\nInitial import\n\n----\n"
+}

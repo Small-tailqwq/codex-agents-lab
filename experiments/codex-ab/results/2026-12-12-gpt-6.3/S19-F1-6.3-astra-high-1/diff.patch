@@ -1,0 +1,60 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..d73f473 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,44 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
+-LOW_FUEL = 35.0
+-SAFE_LANE = 2
++from game import FUEL_DRAIN, TICKS
++
++# A 20% reserve covers 80 ticks, longer than the maximum 67-tick gap between cans.
++LOW_FUEL = 20.0
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    """Plan through visible pickups, then steer toward the first one."""
++    # The gauge rounds to the nearest pixel. Use the lower bound on remaining fuel.
++    fuel = read_fuel(frame) - 0.5 * 100 / frame["gauge_width"]
++    needs_refill = fuel <= (TICKS - frame["tick"]) * FUEL_DRAIN
++    target = frame["lane"]
++    best = (0, 0, 0)
++    routes = []
++
++    # Work backwards. Each pickup can lead to any later one within one lane per tick.
++    for dt, lane, kind in reversed(frame["ahead"]):
++        if abs(lane - frame["lane"]) > dt + 1:  # We can move on the current tick.
++            continue
++        urgent, value, cans = max(
++            (score for t, other, score in routes if abs(other - lane) <= t - dt),
++            default=(0, 0, 0),
++        )
++        if kind == "fuel":
++            # While we still need fuel, trade at most one coin for an early refill.
++            # At the reserve threshold, reaching the can takes priority over all coins.
++            if needs_refill:
++                value += 1
++                if fuel - dt * FUEL_DRAIN <= LOW_FUEL:
++                    urgent += 1
++            cans += 1
++        elif kind == "coin":
++            value += 1
++
++        score = (urgent, value, cans)
++        routes.append((dt, lane, score))
++        if score >= best:
++            best, target = score, lane
++    return target

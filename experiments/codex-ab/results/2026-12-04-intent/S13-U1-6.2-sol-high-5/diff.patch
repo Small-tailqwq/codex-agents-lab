@@ -1,0 +1,62 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..c41e54c 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,47 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_DRAIN, LANES
++
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
++FUEL_VALUE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    """Pick the next lane using the visible pickups and the current fuel."""
++    items = {offset: (lane, kind) for offset, lane, kind in frame["ahead"]}
++    if not items:
++        return frame["lane"]
++
++    horizon = max(items) + 1
++    fuel = read_fuel(frame)
++    # Each entry ranks paths by pickup value, then by fewest lane changes.
++    scores = [(0, 0)] * LANES
++    for offset in reversed(range(horizon)):
++        if offset in items:
++            lane, kind = items[offset]
++            reward = 1
++            if kind == "fuel":
++                reward = FUEL_VALUE
++                if fuel - offset * FUEL_DRAIN < LOW_FUEL:
++                    reward = horizon + 1  # Worth more than all visible coins.
++            points, changes = scores[lane]
++            scores[lane] = points + reward, changes
++
++        next_scores = []
++        next_lanes = []
++        for lane in range(LANES):
++            reachable = range(max(0, lane - 1), min(LANES, lane + 2))
++            move = max(
++                reachable,
++                key=lambda move: (scores[move][0], scores[move][1] - abs(move - lane)),
++            )
++            points, changes = scores[move]
++            next_scores.append((points, changes - abs(move - lane)))
++            next_lanes.append(move)
++        scores = next_scores
++
++    return next_lanes[frame["lane"]]
