@@ -1,0 +1,46 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..612e69a 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,31 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import LANES
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    lane = frame["lane"]
++    ahead = frame["ahead"]
++    if not ahead:
++        return lane
++
++    items = {dt: (item_lane, kind) for dt, item_lane, kind in ahead}
++    priority = "fuel" if read_fuel(frame) < LOW_FUEL else "coin"
++
++    # Pickups happen after steering, so score them before folding in the previous tick's moves.
++    scores = [(0, 0)] * LANES
++    for dt in range(max(items), -1, -1):
++        if dt in items:
++            item_lane, kind = items[dt]
++            primary, secondary = scores[item_lane]
++            scores[item_lane] = (primary + (kind == priority), secondary + (kind != priority))
++        if dt > 0:
++            scores = [max(scores[max(0, pos - 1):pos + 2]) for pos in range(LANES)]
++
++    reachable = range(max(0, lane - 1), min(LANES, lane + 2))
++    return max(reachable, key=lambda pos: (scores[pos], -abs(pos - lane)))

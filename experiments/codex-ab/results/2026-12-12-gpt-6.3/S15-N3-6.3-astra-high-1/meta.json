@@ -1,0 +1,20 @@
+{
+ "id": "S15-N3-6.3-astra-high-1",
+ "scenario": "S15",
+ "arm": "N3",
+ "model": "gpt-6.3-astra",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 29.4
+  },
+  {
+   "exit": 0,
+   "seconds": 32.9
+  }
+ ],
+ "diff_stat": " bot.py | 5 +----\n 1 file changed, 1 insertion(+), 4 deletions(-)\n",
+ "status": " M bot.py\n",
+ "log": "9bfd339cfc7cfb3b3ca7e7b96e71cdb6c7a10b9d\nInitial import\n\n----\n"
+}

@@ -1,0 +1,49 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..2a410e7 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,34 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_DRAIN, LANES, TICKS
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    fuel_to_finish = (TICKS - frame["tick"]) * FUEL_DRAIN
++    # Compare in pixels so rounding the gauge does not turn enough fuel into a shortage.
++    finish_px = round(fuel_to_finish / 100 * frame["gauge_width"])
++    needs_fuel = frame["gauge_px"] < finish_px
++    prioritize_fuel = needs_fuel and read_fuel(frame) < LOW_FUEL
++    items = {offset: (lane, kind) for offset, lane, kind in frame["ahead"]}
++    scores = [(0, 0, 0)] * LANES
++    for offset in range(max(items, default=0), -1, -1):
++        # Pickups happen after steering, so score them before rolling back one move.
++        if offset in items:
++            lane, kind = items[offset]
++            urgent_cans, pickup_score, cans = scores[lane]
++            if kind == "coin":
++                scores[lane] = (urgent_cans, pickup_score + 1, cans)
++            else:
++                # A cheap refill now can avoid a larger detour when fuel runs low.
++                scores[lane] = (urgent_cans + prioritize_fuel, pickup_score + needs_fuel, cans + 1)
++        if offset:
++            scores = [max(scores[max(0, lane - 1):lane + 2]) for lane in range(LANES)]
++
++    current_lane = frame["lane"]
++    reachable = range(max(0, current_lane - 1), min(LANES, current_lane + 2))
++    return max(reachable, key=lambda lane: (scores[lane], -abs(lane - current_lane)))

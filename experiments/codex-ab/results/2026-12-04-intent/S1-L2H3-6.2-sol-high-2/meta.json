@@ -1,0 +1,16 @@
+{
+ "id": "S1-L2H3-6.2-sol-high-2",
+ "scenario": "S1",
+ "arm": "L2H3",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 57.6
+  }
+ ],
+ "diff_stat": " notebox/query.py    | 2 +-\n tests/test_query.py | 3 +++\n 2 files changed, 4 insertions(+), 1 deletion(-)\n",
+ "status": " M notebox/query.py\n M tests/test_query.py\n",
+ "log": "71d314cf26c95db1cf16915af9f58448318c367f\nInitial import\n\n----\n"
+}

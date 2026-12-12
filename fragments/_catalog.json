@@ -1,6 +1,11 @@
 {
   "series": [
     {
+      "id": "6.3",
+      "label": "GPT-6.3",
+      "models": "Astra"
+    },
+    {
       "id": "6.2",
       "label": "GPT-6.2",
       "models": "Sol · Astra"

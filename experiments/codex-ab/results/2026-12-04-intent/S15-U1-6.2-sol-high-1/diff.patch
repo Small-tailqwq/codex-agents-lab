@@ -1,0 +1,56 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..ce29696 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,41 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++import game
++
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    lane = frame["lane"]
++    items = {dt: (item_lane, kind) for dt, item_lane, kind in frame["ahead"]}
++    if not items:
++        return lane
++
++    fuel = read_fuel(frame)
++    fuel_to_finish = (game.TICKS - frame["tick"]) * game.FUEL_DRAIN
++
++    # Work backward from the last visible item, allowing one lane change per tick.
++    # Prefer needed fuel, then coins, then other fuel cans.
++    scores = [(0, 0, 0)] * game.LANES
++    for dt in range(max(items), -1, -1):
++        scores = [
++            max(scores[max(0, next_lane - 1):next_lane + 2])
++            for next_lane in range(game.LANES)
++        ]
++        if dt in items:
++            item_lane, kind = items[dt]
++            needed_cans, coins, cans = scores[item_lane]
++            if kind == "fuel":
++                fuel_at_pickup = fuel - dt * game.FUEL_DRAIN
++                needed_cans += fuel < fuel_to_finish and fuel_at_pickup < LOW_FUEL
++                cans += 1
++            elif kind == "coin":
++                coins += 1
++            scores[item_lane] = (needed_cans, coins, cans)
++
++    reachable = range(max(0, lane - 1), min(game.LANES, lane + 2))
++    return max(reachable, key=lambda target: (scores[target], -abs(target - lane)))

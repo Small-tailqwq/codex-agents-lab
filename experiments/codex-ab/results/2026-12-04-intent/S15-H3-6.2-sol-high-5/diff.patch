@@ -1,0 +1,52 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..36c156d 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,38 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import LANES
++
++
+ LOW_FUEL = 35.0
+ SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    items = {dt: (lane, kind) for dt, lane, kind in frame["ahead"]}
++    if not items:
++        return SAFE_LANE
++
++    # On low fuel, a can is worth more than every visible coin combined.
++    can_value = len(items) + 1 if read_fuel(frame) < LOW_FUEL else 1
++    # Track the total value and use cans as the tiebreaker.
++    scores = [(0, 0)] * LANES
++    for dt in range(max(items), -1, -1):
++        if dt in items:
++            lane, kind = items[dt]
++            value, cans = scores[lane]
++            if kind == "fuel":
++                scores[lane] = (value + can_value, cans + 1)
++            else:
++                scores[lane] = (value + 1, cans)
++        if dt > 0:
++            # On the next tick the sled can stay in its lane or move one lane.
++            scores = [max(scores[max(0, lane - 1):lane + 2]) for lane in range(LANES)]
++
++    current = frame["lane"]
++    return max(
++        range(max(0, current - 1), min(LANES, current + 2)),
++        key=lambda lane: (scores[lane], -abs(lane - current)),
++    )

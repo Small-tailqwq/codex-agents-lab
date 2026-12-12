@@ -1,0 +1,54 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..d32bd4e 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,38 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
+-LOW_FUEL = 35.0
+-SAFE_LANE = 2
++from game import FUEL_DRAIN, LANES, TICKS
++
++# The longest gap between fuel cans costs 16.75% fuel.
++LOW_FUEL = 20.0
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    lane = frame["lane"]
++    items = {dt: (item_lane, kind) for dt, item_lane, kind in frame["ahead"]}
++    if not items:
++        return lane
++
++    fuel_lower_bound = read_fuel(frame) - 50.0 / frame["gauge_width"]
++    needs_fuel = fuel_lower_bound <= (TICKS - frame["tick"]) * FUEL_DRAIN
++    scores = [(0, 0, 0)] * LANES
++    for dt in range(max(items), -1, -1):
++        if dt in items:
++            item_lane, kind = items[dt]
++            essential, points, cans = scores[item_lane]
++            if kind == "coin":
++                points += 1
++            else:
++                cans += 1
++                if needs_fuel:
++                    points += 1
++                    if fuel_lower_bound - dt * FUEL_DRAIN <= LOW_FUEL:
++                        essential += 1
++            scores[item_lane] = (essential, points, cans)
++        if dt:
++            scores = [max(scores[max(0, pos - 1):pos + 2]) for pos in range(LANES)]
++
++    reachable = range(max(0, lane - 1), min(LANES, lane + 2))
++    return max(reachable, key=lambda target: (scores[target], -abs(target - lane)))

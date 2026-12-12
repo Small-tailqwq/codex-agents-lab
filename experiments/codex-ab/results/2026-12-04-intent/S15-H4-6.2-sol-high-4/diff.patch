@@ -1,0 +1,59 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..8868c88 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,44 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++
++from game import FUEL_DRAIN, LANES, TICKS
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    fuel = read_fuel(frame)
++    fuel_to_finish = (TICKS - frame["tick"]) * FUEL_DRAIN
++    gauge_rounding = 50 / frame["gauge_width"]
++    prioritize_fuel = fuel < LOW_FUEL and fuel - gauge_rounding <= fuel_to_finish
++
++    items = {dt: (lane, kind) for dt, lane, kind in frame["ahead"]}
++    scores = [(0, 0, 0, 0)] * LANES
++    targets = list(range(LANES))
++    for dt in range(max(items, default=-1), -1, -1):
++        if dt in items:
++            lane, kind = items[dt]
++            urgent_cans, coins, cans, movement = scores[lane]
++            scores[lane] = (
++                urgent_cans + (kind == "fuel" and prioritize_fuel),
++                coins + (kind == "coin"),
++                cans + (kind == "fuel"),
++                movement,
++            )
++
++        # Work backward from the visible items, allowing only one lane change per tick.
++        previous_scores = []
++        for lane in range(LANES):
++            options = []
++            for target in range(max(0, lane - 1), min(LANES, lane + 2)):
++                urgent_cans, coins, cans, movement = scores[target]
++                score = (urgent_cans, coins, cans, movement - abs(target - lane))
++                options.append((score, target))
++            best_score, targets[lane] = max(options)
++            previous_scores.append(best_score)
++        scores = previous_scores
++
++    return targets[frame["lane"]]

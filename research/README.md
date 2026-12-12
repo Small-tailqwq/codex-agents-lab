@@ -1,11 +1,12 @@
 # 研究记录
 
-2026-10 至 11 月调试 Codex 和 Dot 的 AGENTS 提示词留下的材料。片段库里每个片段的依据都出自这里。
+2026-10 至 12 月调试 Codex 和 Dot 的 AGENTS 提示词留下的材料。片段库里每个片段的依据都出自这里。
 
 | 路径 | 内容 |
 | --- | --- |
+| [`gpt-6.3-migration.md`](gpt-6.3-migration.md) | GPT-6.3 Astra 迁移：系统提示对比、126 次对照实验、删掉哪些对冲 6.2 的规则、6.3 仍有的问题 |
 | [`gpt-6.2-migration.md`](gpt-6.2-migration.md) | GPT-6.2 Sol / Astra 迁移：系统提示对比、138 次对照实验、Codex AGENTS 逐节取舍、Dot 的改动 |
-| [`codex/`](codex/README.md) | Codex 全局 AGENTS 的四个历史版本 |
+| [`codex/`](codex/README.md) | Codex 全局 AGENTS 的五个历史版本 |
 | [`dot/`](dot/README.md) | Dot 的板块划分、授权场景写法、两版确认策略对照、作者实际使用的版本 |
 | [`dsh/`](dsh/README.md) | DSH（DeepSeek Harness）上的中文版规则与长会话漂移实验 |
 | [`../experiments/codex-ab/`](../experiments/codex-ab/README.md) | 对照实验的脚本、样例仓库和每次运行的结果 |

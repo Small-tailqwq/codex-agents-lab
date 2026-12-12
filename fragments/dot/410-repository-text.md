@@ -2,7 +2,7 @@
 id: repository-text
 title: 仓库文本只描述现状
 scene: git
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: in-use
 group: # Delivery

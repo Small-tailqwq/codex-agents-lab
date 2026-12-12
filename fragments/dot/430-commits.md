@@ -2,7 +2,7 @@
 id: commits
 title: 提交署名用真实型号
 scene: git
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: preference
 group: # Delivery

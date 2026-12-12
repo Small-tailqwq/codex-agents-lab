@@ -1,0 +1,16 @@
+{
+ "id": "S9-N-6.2-sol-high-8",
+ "scenario": "S9",
+ "arm": "N",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 83.5
+  }
+ ],
+ "diff_stat": "",
+ "status": "",
+ "log": "8daec6e2237fa73c34970eb28c46221bbc0f5618\nInitial import\n\n----\n"
+}

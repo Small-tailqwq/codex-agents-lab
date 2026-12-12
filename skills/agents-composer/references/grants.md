@@ -30,7 +30,7 @@ The catalog's three `grant-*` fragments are the author's own scenarios. Use them
 
 This comes from the `confirmation_policies` entries in the Codex model catalog. Whether Dot's runtime applies the same text per model has not been verified, so present it to the user as the best available reading.
 
-| | gpt-6.1-terra, gpt-6.2-sol and earlier | gpt-6.2-astra |
+| | gpt-6.1-terra, gpt-6.2-sol and earlier | gpt-6.2-astra, gpt-6.3-astra |
 | --- | --- | --- |
 | Where pre-approval comes from | The user naming the action in the task request | The task request or the user's custom rules; a standing authorization spells out action, target, and limit |
 | Text the model can edit itself | Not addressed | Background only, never authorization |

@@ -1,0 +1,47 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..080489a 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,33 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
+ LOW_FUEL = 35.0
+ SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    low_fuel = read_fuel(frame) < LOW_FUEL
++    current_lane = frame["lane"]
++    best_lane = SAFE_LANE
++    best_score = (0, 0, 0)
++    routes = []
++
++    # Work backward so each pickup can extend the best route reachable from it.
++    for tick, lane, kind in reversed(frame["ahead"]):
++        urgent_cans, pickups, cans = max(
++            (score for later_tick, later_lane, score in routes
++             if abs(later_lane - lane) <= later_tick - tick),
++            default=(0, 0, 0),
++        )
++        is_can = kind == "fuel"
++        # Prioritize refueling when low, then total pickups, then fuel on ties.
++        score = (urgent_cans + (low_fuel and is_can), pickups + 1, cans + is_can)
++        routes.append((tick, lane, score))
++
++        # The sled can move one lane on the current tick before collecting.
++        if abs(lane - current_lane) <= tick + 1 and score >= best_score:
++            best_lane, best_score = lane, score
++
++    return best_lane

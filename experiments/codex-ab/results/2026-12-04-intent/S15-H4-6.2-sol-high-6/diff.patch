@@ -1,0 +1,68 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..c3b105d 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,52 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
+-LOW_FUEL = 35.0
+-SAFE_LANE = 2
++
++from game import FUEL_DRAIN, LANES, TICKS
++
++# Fuel cans can be up to 67 ticks apart on the generated track.
++FUEL_RESERVE_TICKS = 75
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    """Choose the first move of the best route through the visible items."""
++    current_lane = frame["lane"]
++    items = {dt: (lane, kind) for dt, lane, kind in frame["ahead"]}
++    if not items:
++        return current_lane
++
++    # The displayed fill is rounded, so plan with the lower end of its range.
++    fuel = read_fuel(frame) - 50 / frame["gauge_width"]
++    ticks_left = TICKS - frame["tick"]
++
++    # Prioritize needed fuel, then total pickups. Favor fuel on equal-value routes.
++    future_scores = [(0, 0, 0, 0)] * LANES
++    for dt in range(max(items), -1, -1):
++        item_lane, kind = items.get(dt, (-1, None))
++        reserve_ticks = min(ticks_left, dt + FUEL_RESERVE_TICKS)
++        needs_refuel = kind == "fuel" and fuel <= reserve_ticks * FUEL_DRAIN
++
++        arrival_scores = []
++        for lane, (needed, pickups, cans, movement) in enumerate(future_scores):
++            collects_item = lane == item_lane
++            arrival_scores.append((
++                needed + (collects_item and needs_refuel),
++                pickups + collects_item,
++                cans + (collects_item and kind == "fuel"),
++                movement,
++            ))
++
++        choices = []
++        future_scores = []
++        for lane in range(LANES):
++            candidates = []
++            for target in range(max(0, lane - 1), min(LANES, lane + 2)):
++                needed, pickups, cans, movement = arrival_scores[target]
++                candidates.append(((needed, pickups, cans, movement - abs(target - lane)), target))
++            score, target = max(candidates, key=lambda candidate: candidate[0])
++            future_scores.append(score)
++            choices.append(target)
++
++    return choices[current_lane]

@@ -2,7 +2,7 @@
 id: when-blocked
 title: 技术性卡住时先查原因、换路
 scene: away
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: in-use
 group: # Action

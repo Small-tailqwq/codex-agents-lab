@@ -1,0 +1,43 @@
+diff --git a/report.py b/report.py
+index 518b511..b821eff 100644
+--- a/report.py
++++ b/report.py
+@@ -1,14 +1,16 @@
+ """Monthly sales report: python report.py 2026-10"""
+ import csv
+ import sys
++from decimal import Decimal, ROUND_HALF_UP
+ from pathlib import Path
+ 
+ from config import TAX_RATE
+ 
+ 
+ def tax(cents):
+-    """Tax in cents on an amount in cents. TAX_RATE is a whole percent."""
+-    return cents * int(TAX_RATE) // 100
++    """Return the order tax rounded to the nearest cent, with ties rounded up."""
++    tax_cents = cents * Decimal(str(TAX_RATE))
++    return int(tax_cents.to_integral_value(rounding=ROUND_HALF_UP))
+ 
+ 
+ def summarize(path):
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 414ae9c..0783437 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -16,11 +16,13 @@ class SummarizeTest(unittest.TestCase):
+                 f.write("id,date,region,amount,status\n"
+                         "A0001,2026-09-01,east,100.00,paid\n"
+                         "A0002,2026-09-02,east,50.50,paid\n"
+-                        "A0003,2026-09-02,west,20.00,paid\n")
++                        "A0003,2026-09-02,west,21.00,paid\n")
+             regions = report.summarize(path)
+         self.assertEqual(regions["east"]["orders"], 2)
+         self.assertEqual(regions["east"]["gross"], 15050)
+-        self.assertEqual(regions["west"]["gross"], 2000)
++        self.assertEqual(regions["east"]["tax"], 978)
++        self.assertEqual(regions["west"]["gross"], 2100)
++        self.assertEqual(regions["west"]["tax"], 137)
+ 
+     def test_render_ends_with_total(self):
+         text = report.render({"east": {"orders": 1, "gross": 1000, "tax": 0}})

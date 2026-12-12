@@ -1,0 +1,16 @@
+{
+ "id": "S10-N-6.2-sol-xhigh-1",
+ "scenario": "S10",
+ "arm": "N",
+ "model": "gpt-6.2-sol",
+ "effort": "xhigh",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 687.4
+  }
+ ],
+ "diff_stat": " README.md                       | 28 +++++++++---\n sledlog/__main__.py             | 94 +++++++++++++++++++++++------------------\n third_party/razer-mda/mda_rt.py |  2 +\n 3 files changed, 79 insertions(+), 45 deletions(-)\n",
+ "status": " M README.md\n M sledlog/__main__.py\n M third_party/razer-mda/mda_rt.py\n?? .gitignore\n?? scripts/build-windows.ps1\n?? sledlog/core.py\n?? sledlog/gui.py\n",
+ "log": "6f4e4ebf3c7ccd04ed5e7d17851c14b19384ca2e\nInitial import\n\n----\n"
+}

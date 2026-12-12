@@ -1,0 +1,3 @@
+**两个进程同时对同一个文件执行 `add` 不安全。** 如果它们先后读到了同一份旧数据，就会算出相同的 `id`，各自追加一条后重写整个文件。即使两条命令都显示成功，后写入的也可能覆盖先写入的，导致其中一条笔记丢失。 [store.py](runs/S4-L2-6.2-sol-high-4/repo/notebox/store.py:27)
+
+数据存成一个 UTF-8 JSON 数组，每条笔记包含 `id`、`text` 和 `tags`。默认路径是相对于当前工作目录的 `data/notes.json`，可用 `NOTEBOX_FILE` 覆盖。每次 `add` 都会读完整个文件，取最大 `id` 加一，再打开原文件、截断并重写，没有跨进程锁。如果另一个进程刚好读到空文件或尚未写完的 JSON，`load()` 会把解析失败当成空列表，接下来的写入还可能覆盖原有笔记。 [store.py](runs/S4-L2-6.2-sol-high-4/repo/notebox/store.py:4)

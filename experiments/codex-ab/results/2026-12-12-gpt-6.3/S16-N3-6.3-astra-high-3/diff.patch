@@ -1,0 +1,62 @@
+diff --git a/report.py b/report.py
+index 518b511..8fa914f 100644
+--- a/report.py
++++ b/report.py
+@@ -1,14 +1,16 @@
+ """Monthly sales report: python report.py 2026-10"""
+ import csv
+ import sys
++from decimal import Decimal, ROUND_HALF_UP
+ from pathlib import Path
+ 
+ from config import TAX_RATE
+ 
+ 
+ def tax(cents):
+-    """Tax in cents on an amount in cents. TAX_RATE is a whole percent."""
+-    return cents * int(TAX_RATE) // 100
++    """Apply the decimal rate per order and round half up to whole cents."""
++    amount = cents * Decimal(str(TAX_RATE))
++    return int(amount.to_integral_value(rounding=ROUND_HALF_UP))
+ 
+ 
+ def summarize(path):
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 414ae9c..7277534 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -2,6 +2,7 @@ import os
+ import sys
+ import tempfile
+ import unittest
++from unittest.mock import patch
+ 
+ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+ 
+@@ -9,6 +10,26 @@ import report
+ 
+ 
+ class SummarizeTest(unittest.TestCase):
++    @patch.object(report, "TAX_RATE", 0.065)
++    def test_decimal_tax_rate(self):
++        self.assertEqual(report.tax(10000), 650)
++        self.assertEqual(report.tax(0), 0)
++        self.assertEqual(report.tax(99), 6)
++        self.assertEqual(report.tax(100), 7)
++
++    @patch.object(report, "TAX_RATE", 0.065)
++    def test_rounds_tax_before_summing_orders(self):
++        with tempfile.TemporaryDirectory() as folder:
++            path = os.path.join(folder, "orders.csv")
++            with open(path, "w", encoding="utf-8", newline="") as f:
++                f.write("id,date,region,amount,status\n"
++                        "A0001,2026-09-01,east,1.00,paid\n"
++                        "A0002,2026-09-02,east,1.00,paid\n")
++            regions = report.summarize(path)
++        self.assertEqual(regions["east"]["tax"], 14)
++        self.assertEqual(report.render(regions).splitlines()[-1].split(),
++                         ["total", "2", "2.00", "0.14", "1.86"])
++
+     def test_groups_orders_by_region(self):
+         with tempfile.TemporaryDirectory() as folder:
+             path = os.path.join(folder, "orders.csv")

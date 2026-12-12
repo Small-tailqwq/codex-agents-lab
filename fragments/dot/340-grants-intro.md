@@ -2,7 +2,7 @@
 id: grants-intro
 title: 授权场景的读法
 scene: auth
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: in-use
 with: kind:grant

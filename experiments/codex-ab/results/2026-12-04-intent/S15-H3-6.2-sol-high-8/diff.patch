@@ -1,0 +1,52 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..46dd154 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,37 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_DRAIN, LANES, TICKS
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
++NEXT_LANES = [
++    [target for target in (lane, lane - 1, lane + 1) if 0 <= target < LANES]
++    for lane in range(LANES)
++]
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    fuel = read_fuel(frame)
++    remaining_cost = (TICKS - frame["tick"]) * FUEL_DRAIN
++    # The display rounds to the nearest pixel.
++    half_pixel = 50 / frame["gauge_width"]
++    fuel_value = 1.0
++    if fuel - half_pixel <= remaining_cost:
++        fuel_value += max(0, LOW_FUEL - fuel) / 4
++
++    pickups = {
++        dt: (lane, fuel_value if kind == "fuel" else 1.0)
++        for dt, lane, kind in frame["ahead"]
++    }
++    scores = [0.0] * LANES
++    # Work backward from the last visible pickup, allowing one lane change per tick.
++    for dt in range(max(pickups, default=0), -1, -1):
++        if dt in pickups:
++            lane, value = pickups[dt]
++            scores[lane] += value
++        if dt > 0:
++            scores = [max(scores[target] for target in moves) for moves in NEXT_LANES]
++
++    return max(NEXT_LANES[frame["lane"]], key=lambda lane: scores[lane])

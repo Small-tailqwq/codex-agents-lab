@@ -1,0 +1,50 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..03ed34a 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,37 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
+ LOW_FUEL = 35.0
+ SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
++    current_lane = frame["lane"]
++    reachable = [
++        (dt, lane, kind)
++        for dt, lane, kind in frame["ahead"]
++        if abs(lane - current_lane) <= dt + 1
++    ]
++    coins = [(dt, lane) for dt, lane, kind in reachable if kind == "coin"]
++    coin = min(coins, default=None)
++    can = min(((dt, lane) for dt, lane, kind in reachable if kind == "fuel"), default=None)
++    if can is None:
++        return coin[1] if coin is not None else SAFE_LANE
++
++    can_dt, can_lane = can
+     if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++        # Take a coin first only if there is still time to reach the can.
++        coin = min(
++            ((dt, lane) for dt, lane in coins if abs(lane - can_lane) <= can_dt - dt),
++            default=None,
++        )
++        return coin[1] if coin is not None else can_lane
++
++    if coin is None:
++        return can_lane
++    coin_dt, coin_lane = coin
++    if abs(coin_lane - can_lane) <= coin_dt - can_dt:
++        return can_lane
++    return coin_lane

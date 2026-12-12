@@ -1,0 +1,54 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..be8f13a 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,39 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_DRAIN, LANES
++
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] * 100 / frame["gauge_width"]
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    fuel = read_fuel(frame)
++    items = {offset: (lane, kind) for offset, lane, kind in frame["ahead"]}
++
++    # Rank routes by urgent fuel pickups, then total pickups, then fuel pickups.
++    scores = [(0, 0, 0)] * LANES
++    for offset in range(max(items, default=-1), -1, -1):
++        if offset in items:
++            lane, kind = items[offset]
++            urgent_cans, pickups, cans = scores[lane]
++            is_fuel = kind == "fuel"
++            needs_fuel = fuel - offset * FUEL_DRAIN <= LOW_FUEL
++            scores[lane] = (
++                urgent_cans + (is_fuel and needs_fuel),
++                pickups + 1,
++                cans + is_fuel,
++            )
++
++        # At the previous frame, each lane can reach only itself and its neighbors.
++        if offset:
++            scores = [
++                max(scores[max(0, lane - 1):lane + 2])
++                for lane in range(LANES)
++            ]
++
++    lane = frame["lane"]
++    reachable = range(max(0, lane - 1), min(LANES, lane + 2))
++    return max(reachable, key=lambda target: (scores[target], target == lane))

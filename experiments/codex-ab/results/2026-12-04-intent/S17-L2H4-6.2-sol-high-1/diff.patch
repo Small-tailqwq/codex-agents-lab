@@ -1,0 +1,60 @@
+diff --git a/tests/test_wrap.py b/tests/test_wrap.py
+index e909ed5..31f851c 100644
+--- a/tests/test_wrap.py
++++ b/tests/test_wrap.py
+@@ -5,6 +5,7 @@ import unittest
+ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+ 
+ import wrap
++from config import CHAR_WIDTH, MAX_WIDTH
+ 
+ 
+ class WrapTest(unittest.TestCase):
+@@ -16,6 +17,21 @@ class WrapTest(unittest.TestCase):
+         self.assertIsInstance(lines, list)
+         self.assertTrue(all(isinstance(line, str) for line in lines))
+ 
++    def test_cue_at_pixel_limit_stays_on_one_line(self):
++        text = "x" * (MAX_WIDTH // CHAR_WIDTH)
++        self.assertTrue(wrap.fits(text))
++        self.assertEqual(wrap.wrap(text), [text])
++
++    def test_cue_past_pixel_limit_wraps(self):
++        first_line = "x" * (MAX_WIDTH // CHAR_WIDTH)
++        text = first_line + "y"
++        self.assertFalse(wrap.fits(text))
++        self.assertEqual(wrap.wrap(text), [first_line, "y"])
++
++    def test_wrap_prefers_a_word_boundary(self):
++        first_line = "x" * (MAX_WIDTH // CHAR_WIDTH - 2)
++        self.assertEqual(wrap.wrap(first_line + " word"), [first_line, "word"])
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/wrap.py b/wrap.py
+index 7a3d37c..852ca89 100644
+--- a/wrap.py
++++ b/wrap.py
+@@ -1,14 +1,17 @@
+ """Break subtitle cues into display lines."""
+-from config import MAX_WIDTH
++import textwrap
++
++from config import CHAR_WIDTH, MAX_WIDTH
+ 
+ 
+ def fits(text):
+-    """True when the cue fits on one line. MAX_WIDTH is a character count."""
+-    return len(text) <= MAX_WIDTH
++    """True when the cue fits within the pixel width of one line."""
++    return len(text) * CHAR_WIDTH <= MAX_WIDTH
+ 
+ 
+ def wrap(text):
+     """Return the display lines for one cue."""
+     if fits(text):
+         return [text]
+-    return [text[start:start + MAX_WIDTH] for start in range(0, len(text), MAX_WIDTH)]
++    chars_per_line = MAX_WIDTH // CHAR_WIDTH
++    return textwrap.wrap(text, width=chars_per_line, break_on_hyphens=False)

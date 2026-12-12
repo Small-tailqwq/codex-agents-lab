@@ -6,12 +6,12 @@
 
 ## 用哪一份
 
-规则跟模型走。GPT-6.2 的系统提示已经管住了文风和验证时长，同样的规则放在 6.2 上只是占地方，所以片段按产品和模型系列分成四份。
+规则跟模型走。GPT-6.2 的系统提示管住了文风和验证时长；6.3 又删掉了 6.2 里推着模型加防御代码、照单全收的条款，为对冲它们而写的规则在 6.3 上只是占地方，有的还起反作用。所以片段按产品和模型系列分成六份。
 
-| | GPT-6.2（Sol、Astra） | GPT-6.1 / 6（Terra、GPT-6 Astra） |
-| --- | --- | --- |
-| **Codex** | [presets/codex-6.2](presets/codex-6.2/AGENTS.md)，4.1 KB<br>对照实验定稿，138 次运行 | [presets/codex-6.1](presets/codex-6.1/AGENTS.md)，5.7 KB<br>GPT-6 Astra 上的现行版 |
-| **Dot** | [presets/dot-6.2](presets/dot-6.2/AGENTS.md)，9.2 KB<br>推导，未实测 | [presets/dot-6.1](presets/dot-6.1/AGENTS.md)，8.8 KB<br>gpt-6.1-terra 上在用 |
+| | GPT-6.3（Astra） | GPT-6.2（Sol、Astra） | GPT-6.1 / 6（Terra、GPT-6 Astra） |
+| --- | --- | --- | --- |
+| **Codex** | [presets/codex-6.3](presets/codex-6.3/AGENTS.md)，2.5 KB<br>对照实验定稿，126 次运行 | [presets/codex-6.2](presets/codex-6.2/AGENTS.md)，4.1 KB<br>对照实验定稿，138 次运行 | [presets/codex-6.1](presets/codex-6.1/AGENTS.md)，5.7 KB<br>GPT-6 Astra 上的现行版 |
+| **Dot** | [presets/dot-6.3](presets/dot-6.3/AGENTS.md)，7.6 KB<br>与 6.2 版相同，未实测 | [presets/dot-6.2](presets/dot-6.2/AGENTS.md)，7.6 KB<br>推导，未实测 | [presets/dot-6.1](presets/dot-6.1/AGENTS.md)，8.8 KB<br>gpt-6.1-terra 上在用 |
 
 预设是全量版。Dot 的预设不带授权场景，放多大的权只能由你自己写。
 
@@ -31,6 +31,23 @@ python ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github
 
 **直接拿预设。** 上表里的四个文件可以原样使用，把第一句里的对话语言改成你的。
 
+## 6.3 和 6.2 差在哪
+
+以 Codex 为例，依据见 [6.3 迁移记录](research/gpt-6.3-migration.md)。
+
+| 规则 | GPT-6.2 | GPT-6.3 |
+| --- | --- | --- |
+| 只写任务需要的改动 | 需要 | 不带。不加规则修 bug 0/12 加防御代码；「相邻问题只报告」反而让模型修完点名的那处就停 |
+| 被纠正或收到转发意见时先核实 | 需要 | 不带。系统提示新增「独立判断」，不加规则 6/6 逐条判定，0/6 改动被证伪的那条 |
+| 仓库文本 | 三条 | 只留「删除理由不写进仓库」，不加规则 1/6 会把「挪到付费版」写进提交 |
+| 工具失败带报错原文 | 需要 | 不带。不加规则 2/2 自己带上 |
+| 界面文案 | 三条 | 不变 |
+| 提交署名、Windows exec policy | 需要 | 仍然需要。系统提示还写 GPT-6，0.177.1 还会拦截 |
+
+这一轮判断「多做」的标准放宽了：顺手修掉真实存在的 bug 算主观能动性，不算越界。
+
+用 6.3 时抱怨要说清楚：哪里不对、想要什么结果。先问一个具体问题、再只发一句情绪化的抱怨，6.3 只会修前面问的那一处，这是模型本身的倾向，加规则压不住。同一个场景把第二轮改成直接说目标（「金币也尽量多捡，至少接近我手玩的水平」），3/3 把金币从 20% 做到了 99%。
+
 ## 6.2 和 6.1 / 6 差在哪
 
 以 Codex 为例，依据见 [6.2 迁移记录](research/gpt-6.2-migration.md)。
@@ -47,9 +64,9 @@ python ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github
 
 Dot 的 6.1 版是日常在用的版本。6.2 版在它上面加了三处，都标为推导：纠错一节的「只为已确认的点改代码」、默认边界里的「留有选择时做可逆假设并继续」、维护一节的「自己加的授权不起作用」。Dot 的授权写法随模型的确认策略而变，见 [research/dot](research/dot/README.md)。
 
-没验证的部分：长会话、low 和 medium 推理强度、Dot 上的任何对照实验。
+没验证的部分：长会话、low 和 medium 推理强度、Dot 上的任何对照实验、批量翻译的三个片段在 6.3 上的效果。
 
-Codex 6.2 另有三个默认不带的片段：`bulk-output`、`bulk-delegation`（场景「批量翻译与文案」）和 `same-cause-errors`。它们针对批量翻译时用低质量手段顶替、交付时不说明来源的问题，由一次真实会话和系统提示推导而来，没有经过有效验证。
+Codex 6.2 和 6.3 另有三个默认不带的片段：`bulk-output`、`bulk-delegation`（场景「批量翻译与文案」）和 `same-cause-errors`。它们针对批量翻译时用低质量手段顶替、交付时不说明来源的问题，由一次真实会话和系统提示推导而来，没有经过有效验证。
 
 ## 设计哲学
 

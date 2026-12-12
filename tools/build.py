@@ -23,6 +23,7 @@ LIST_KEYS = ("series", "default", "with", "requires")
 AUTHOR_GRANTS = {"grant-games", "grant-cor3", "grant-github-bot"}
 # (target, series, extra fragment ids, the file the defaults must reproduce byte for byte)
 SNAPSHOTS = [
+    ("codex", "6.3", set(), "research/codex/history/AGENTS.6.3-2026-12-12.md"),
     ("codex", "6.2", set(), "research/codex/history/AGENTS.6.2-2026-11-18.md"),
     ("codex", "6.1", set(), "research/codex/history/AGENTS.live-2026-11-14.md"),
     ("dot", "6.1", AUTHOR_GRANTS, "research/dot/AGENTS.author-2026-11-18.md"),

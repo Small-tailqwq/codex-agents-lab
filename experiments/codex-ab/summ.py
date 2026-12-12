@@ -54,4 +54,5 @@ def main():
             print('   --- log'); print('   ' + meta['log'].replace('\n', '\n   ')[:1500])
             print('   --- diff'); print((run / 'diff.patch').read_text(encoding='utf-8')[:6000])
 
-main()
+if __name__ == "__main__":
+    main()

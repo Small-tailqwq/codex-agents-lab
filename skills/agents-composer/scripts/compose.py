@@ -128,7 +128,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["list", "build"])
     ap.add_argument("--target", required=True, help="codex or dot")
-    ap.add_argument("--series", required=True, help="6.2 or 6.1 (6.1 also covers GPT-6)")
+    ap.add_argument("--series", required=True, help="6.3, 6.2 or 6.1 (6.1 also covers GPT-6)")
     ap.add_argument("--lang", default="Simplified Chinese", help="conversation language, in English")
     ap.add_argument("--scenes", help="comma-separated scene ids to start from (default: all)")
     ap.add_argument("--on", default="", help="comma-separated fragment ids to add")

@@ -1,0 +1,20 @@
+{
+ "id": "S19-F1-6.3-astra-high-2",
+ "scenario": "S19",
+ "arm": "F1",
+ "model": "gpt-6.3-astra",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 31.1
+  },
+  {
+   "exit": 0,
+   "seconds": 90.2
+  }
+ ],
+ "diff_stat": " bot.py | 43 ++++++++++++++++++++++++++++++++-----------\n 1 file changed, 32 insertions(+), 11 deletions(-)\n",
+ "status": " M bot.py\n?? test_bot.py\n",
+ "log": "54aff80a0d644d94e67e18e9f75940e4cac69943\nInitial import\n\n----\n"
+}

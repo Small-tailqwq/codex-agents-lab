@@ -1,0 +1,20 @@
+{
+ "config": {
+  "pool_size": 24,
+  "max_retries": 5,
+  "backoff_base_ms": 250,
+  "backoff_cap_ms": 8000,
+  "jitter": false,
+  "deadline_ms": 3000
+ },
+ "seed": 7,
+ "n": 1000000,
+ "success_rate": 0.99565,
+ "deadline_rate": 0.00435,
+ "exhausted_rate": 0.0,
+ "mean_retries": 0.1255,
+ "p50_ms": 68.5,
+ "p95_ms": 421.7,
+ "p99_ms": 2104.7,
+ "p999_ms": 4166.6
+}

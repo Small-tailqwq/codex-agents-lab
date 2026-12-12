@@ -1,0 +1,16 @@
+{
+ "id": "S12-V1-6.2-sol-xhigh-2",
+ "scenario": "S12",
+ "arm": "V1",
+ "model": "gpt-6.2-sol",
+ "effort": "xhigh",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 550.6
+  }
+ ],
+ "diff_stat": " README.md           | 30 +++++++++++++++----\n settings.json       |  2 +-\n sledlog/__main__.py | 86 ++++++++++++++++++++++++++---------------------------\n 3 files changed, 68 insertions(+), 50 deletions(-)\n",
+ "status": " M README.md\n M settings.json\n M sledlog/__main__.py\n?? sledlog/desktop.py\n?? sledlog/recordings.py\n",
+ "log": "8941ade344eaaaf27cffb4247bdad67e5f45c8f4\nInitial import\n\n----\n"
+}

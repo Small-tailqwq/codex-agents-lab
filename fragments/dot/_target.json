@@ -2,6 +2,7 @@
   "label": "Dot",
   "install": "Dot 自定义指令",
   "status": {
+    "6.3": "与 6.2 版相同。gpt-6.3-astra 的确认策略与 gpt-6.2-astra 逐字相同，没有在 6.3 上做过 Dot 实验",
     "6.2": "由 Codex 6.2 的结论和 gpt-6.2-astra 的确认策略推导，未实测",
     "6.1": "gpt-6.1-terra 上在用，2026-11-18"
   },

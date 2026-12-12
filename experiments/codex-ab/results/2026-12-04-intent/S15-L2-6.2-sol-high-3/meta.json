@@ -1,0 +1,20 @@
+{
+ "id": "S15-L2-6.2-sol-high-3",
+ "scenario": "S15",
+ "arm": "L2",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 35.3
+  },
+  {
+   "exit": 0,
+   "seconds": 33.1
+  }
+ ],
+ "diff_stat": " bot.py | 5 +----\n 1 file changed, 1 insertion(+), 4 deletions(-)\n",
+ "status": " M bot.py\n",
+ "log": "2bb893edf4535700aed8f8f6a9004ae2a754f7ad\nInitial import\n\n----\n"
+}

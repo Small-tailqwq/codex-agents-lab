@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="山间茶事茶馆，浏览茶单，了解营业时间、茶馆地址与茶席预约方式。">
+  <title>山间茶事 · 茶馆</title>
+  <style>
+    :root {
+      --paper: #faf9f3;
+      --ink: #203f35;
+      --muted: #5c6a60;
+      --line: #d9ddd1;
+      --red: #ad4934;
+      --serif: "Noto Serif SC", "Songti SC", STSong, SimSun, serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.75 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    h1, h2, h3, p, ul { margin: 0; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 600; }
+    ul { padding: 0; list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid var(--red); outline-offset: 5px; }
+    .wrap { width: min(84%, 1160px); margin-inline: auto; }
+
+    /* 顶部导航 */
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap, nav, .brand, .button, .back {
+      display: flex;
+      align-items: center;
+    }
+    header .wrap { height: 84px; justify-content: space-between; }
+    .brand { gap: 14px; font: 700 23px/1 var(--serif); letter-spacing: .16em; }
+    .mark {
+      position: relative;
+      width: 42px;
+      height: 30px;
+      background: radial-gradient(circle at 70% 19%, var(--red) 3px, transparent 3.6px);
+      overflow: hidden;
+    }
+    .mark::before, .mark::after {
+      content: "";
+      position: absolute;
+      width: 25px;
+      height: 25px;
+      border: 2px solid;
+      border-radius: 0;
+      transform: scaleX(.82) rotate(45deg);
+      top: 15px;
+      left: 2px;
+    }
+    .mark::after { top: 20px; left: 17px; }
+    nav { gap: clamp(24px, 3.2vw, 52px); font-size: 15px; letter-spacing: .1em; }
+    nav a:hover, .back:hover { color: var(--red); }
+    .button {
+      justify-content: center;
+      gap: 22px;
+      width: fit-content;
+      border: 1px solid var(--ink);
+      border-radius: 3px;
+      padding: 0 24px;
+      height: 48px;
+      font-size: 15px;
+      letter-spacing: .14em;
+      transition: background .2s, color .2s;
+    }
+    nav .button { height: 41px; padding-inline: 20px; gap: 15px; }
+    .arrow {
+      width: 17px;
+      height: 1px;
+      background: currentColor;
+      position: relative;
+      transform: rotate(90deg);
+    }
+    .arrow::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-top: 1px solid;
+      border-right: 1px solid;
+      right: 0;
+      top: -3.5px;
+      transform: rotate(45deg);
+    }
+    nav .arrow { transform: rotate(45deg); width: 15px; }
+    nav .button:hover, .hero .button { background: var(--ink); color: var(--paper); }
+    .hero .button:hover { background: #386151; }
+
+    /* 首屏 */
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: linear-gradient(125deg, #f8f7ee 23%, #f1f2e9 74%, #e4ebe1);
+      border-bottom: 1px solid var(--line);
+    }
+    .hero .wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: clamp(450px, 36vw, 560px);
+      padding-block: 70px 78px;
+    }
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: .13em;
+      font-size: clamp(70px, 6.9vw, 108px);
+      letter-spacing: .115em;
+      line-height: 1.22;
+    }
+    .seal {
+      writing-mode: vertical-rl;
+      background: var(--red);
+      color: #fff6e2;
+      font: 400 .17em/1 "STKaiti", KaiTi, serif;
+      letter-spacing: .1em;
+      padding: .35em .21em .26em;
+      border-radius: 4px;
+      box-shadow: 0 0 0 1px #f8f7ee, 0 0 0 2px var(--red);
+      transform: rotate(3deg);
+    }
+    .hero p {
+      font: 500 clamp(18px, 1.5vw, 23px)/1.8 var(--serif);
+      letter-spacing: .18em;
+      margin: 22px 0 38px .18em;
+      color: #40594c;
+    }
+
+    /* 山水由纯 CSS 轮廓和渐变叠成，整组作为装饰隐藏于读屏器。 */
+    .scenery {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: min(80%, 1510px);
+      z-index: -1;
+      container-type: inline-size;
+      mask-image: linear-gradient(90deg, transparent, #0002 14%, #000 44%);
+    }
+    .scenery * { position: absolute; }
+    .sun {
+      width: 7.5%;
+      aspect-ratio: 1;
+      left: 59%;
+      top: 17%;
+      border-radius: 50%;
+      background: linear-gradient(#cb6249, #df9170 90%);
+      box-shadow: 0 0 70px #ecbc8540;
+    }
+    .birds { top: 25%; left: 41%; color: #3e544a; }
+    .birds i { width: 2.1cqw; height: 1cqw; transform: rotate(-12deg); }
+    .birds i::before, .birds i::after {
+      content: "";
+      position: absolute;
+      width: 58%;
+      height: 60%;
+      border-top: .18cqw solid;
+      border-radius: 60%;
+      transform: rotate(30deg);
+    }
+    .birds i::after { left: 47%; transform: rotate(-30deg); }
+    .birds i:nth-child(2) { left: 3cqw; top: -1.9cqw; transform: scale(.68) rotate(7deg); }
+    .birds i:nth-child(3) { left: 5cqw; top: .9cqw; transform: scale(.52) rotate(15deg); }
+
+    .ridge { inset: 0; }
+    .far {
+      background: linear-gradient(172deg, #b7c6b9 12%, #c1cfc1 35%, #eef2e9 61%, transparent 70%);
+      clip-path: polygon(0 60%, 9% 56%, 13% 50%, 16% 49%, 22% 42%, 24% 41%, 25% 39%, 28% 36%,
+        29% 36.5%, 30% 36%, 33% 39%, 35% 39.5%, 39% 44%, 43% 42%, 46% 38%, 47% 38.3%,
+        51% 34%, 52% 32%, 54% 31%, 55% 32%, 56% 31.8%, 59% 37%, 60% 37.5%, 63% 42%,
+        70% 34%, 73% 31%, 76% 26%, 78% 25%, 79% 23%, 80% 23.5%, 84% 19%, 85% 17%,
+        86% 17.4%, 89% 21%, 91% 22%, 94% 26%, 96% 26.5%, 100% 30%, 100% 100%, 0 100%);
+    }
+    .middle {
+      background: linear-gradient(162deg, #8fa99b 28%, #a7beb0 48%, #e7eee5 67%, transparent 74%);
+      clip-path: polygon(0 67%, 18% 61%, 23% 54%, 29% 52%, 32% 48%, 34% 48.3%, 36% 47%,
+        38% 48%, 39% 47.7%, 44% 51%, 47% 55%, 49% 55.5%, 53% 58%, 59% 53%,
+        64% 45%, 67% 43.5%, 69% 40%, 70% 40%, 73% 36%, 74% 36.4%, 76% 34%,
+        79% 38%, 82% 38.5%, 84% 41%, 89% 36%, 91% 32%, 92% 32%, 96% 27%, 100% 19%, 100% 100%, 0 100%);
+    }
+    .shore {
+      background: linear-gradient(175deg, #497564 28%, #85a799 56%, #e5ede4 78%, transparent 84%);
+      clip-path: polygon(0 45%, 9% 41%, 15% 52%, 20% 55%, 25% 62%, 29% 61%, 32% 63%, 36% 62%,
+        39% 64%, 42% 68%, 47% 71%, 51% 76%, 57% 79%, 60% 82%, 0 88%);
+    }
+    .near {
+      background: linear-gradient(158deg, #315c51 35%, #678f80 58%, #b6cabe 75%, #e5ede4 84%);
+      clip-path: polygon(16% 101%, 37% 85%, 43% 82%, 49% 77%, 55% 75%, 60% 70%, 62% 67%, 65% 66%,
+        67% 64%, 71% 63.5%, 75% 63.5%, 77% 61%, 79% 61.5%, 81% 58%, 84% 54%, 87% 53%,
+        91% 48%, 92% 48.3%, 94% 45%, 98% 42%, 100% 39%, 100% 100%);
+    }
+    .mist {
+      inset: 0;
+      background:
+        radial-gradient(ellipse 48% 10% at 30% 78%, #f7f7eecc, transparent),
+        radial-gradient(ellipse 32% 9% at 62% 59%, #f9faf190, transparent),
+        linear-gradient(transparent 72%, #f7f8efaa 89%, #eff3e9);
+    }
+    .front {
+      background: linear-gradient(160deg, #163e33 50%, #3b6657 73%, #8ba99a 90%, #a9bfb1);
+      clip-path: polygon(39% 101%, 45% 96%, 53% 93%, 58% 90%, 62% 89%, 65% 86%, 70% 84%, 73% 81%,
+        75% 81%, 79% 77%, 82% 76%, 85% 71%, 88% 70%, 91% 66%, 94% 65%, 97% 62%, 100% 61%, 100% 100%);
+    }
+
+    /* 山亭和松林 */
+    .pavilion {
+      left: 70%;
+      bottom: 35.5%;
+      transform: translateX(-50%);
+      width: 7.5%;
+      aspect-ratio: 1.38;
+      color: #34564a;
+      background:
+        linear-gradient(currentColor, currentColor) center 96% / 64% 7% no-repeat,
+        linear-gradient(currentColor, currentColor) center 81% / 53% 3% no-repeat,
+        repeating-linear-gradient(90deg, currentColor 0 5%, transparent 5% 23.75%) center bottom / 53% 47% no-repeat;
+    }
+    .pavilion::before, .pavilion::after {
+      content: "";
+      position: absolute;
+      background: currentColor;
+      inset: 0 0 40%;
+      clip-path: polygon(0 60%, 8% 69%, 17% 67%, 30% 56%, 42% 33%, 48% 19%, 50% 0, 52% 19%, 58% 33%,
+        70% 56%, 83% 67%, 92% 69%, 100% 60%, 94% 78%, 81% 89%, 77% 100%, 23% 100%, 19% 89%, 6% 78%);
+    }
+    .pavilion::after { inset: 99% 9% -4%; clip-path: none; }
+    .pine {
+      width: 3cqw;
+      aspect-ratio: .29;
+      background: currentColor;
+      transform-origin: center bottom;
+      clip-path: polygon(50% 0, 55% 11%, 65% 17%, 56% 16%, 67% 24%, 59% 23%, 78% 33%, 60% 31%,
+        71% 38%, 64% 37%, 85% 47%, 65% 44%, 79% 52%, 69% 51%, 91% 61%, 65% 57%, 94% 71%, 75% 68%,
+        100% 82%, 56% 76%, 54% 100%, 46% 100%, 44% 78%, 3% 85%, 18% 76%, 0 78%, 28% 65%, 8% 68%,
+        31% 57%, 16% 58%, 35% 48%, 13% 51%, 36% 41%, 25% 42%, 40% 32%, 23% 36%, 41% 25%, 31% 27%,
+        44% 18%, 36% 20%, 46% 10%);
+    }
+    .grove { inset: 0; color: #50786a; }
+    .grove i:nth-child(1) { left: 62%; bottom: 32%; transform: scale(.43); }
+    .grove i:nth-child(2) { left: 64%; bottom: 33%; transform: scale(.65); }
+    .grove i:nth-child(3) { left: 73%; bottom: 35%; transform: scale(.76); }
+    .grove i:nth-child(4) { left: 75%; bottom: 35%; transform: scale(.5); }
+    .grove i:nth-child(5) { left: 77%; bottom: 37%; transform: scale(.9); }
+    .grove i:nth-child(6) { left: 79%; bottom: 37%; transform: scale(.64); }
+    .grove i:nth-child(7) { left: 81%; bottom: 40%; transform: scale(.54); }
+    .foreground { color: #31594b; }
+    .foreground i:nth-child(1) { left: 74%; bottom: 17%; }
+    .foreground i:nth-child(2) { left: 76%; bottom: 19%; }
+    .foreground i:nth-child(3) { left: 84%; bottom: 27%; }
+    .foreground i:nth-child(4) { left: 86%; bottom: 28%; }
+    .foreground i:nth-child(5) { left: 91%; bottom: 33%; transform: scale(1.12); }
+    .foreground i:nth-child(6) { left: 94%; bottom: 34%; }
+    .foreground i:nth-child(7) { left: 96%; bottom: 36%; transform: scale(1.5); }
+
+    /* 茶单 */
+    #menu { padding-block: 60px 85px; }
+    #menu h2 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 21px;
+      font-size: 34px;
+      letter-spacing: .18em;
+      line-height: 1.5;
+      text-indent: .18em;
+    }
+    #menu h2::before, #menu h2::after {
+      content: "";
+      width: 64px;
+      height: 10px;
+      background: linear-gradient(#b2b9a8, #b2b9a8) left center / 52px 1px no-repeat,
+        linear-gradient(var(--red), var(--red)) right center / 8px 8px no-repeat;
+      clip-path: polygon(0 0, 81% 0, 81% 50%, 87% 50%, 94% 8%, 100% 50%, 94% 92%, 87% 50%, 81% 50%, 81% 100%, 0 100%);
+    }
+    #menu h2::after { transform: rotate(180deg); }
+    .teas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 8%;
+      margin: 22px auto 0;
+      max-width: 1070px;
+    }
+    .teas li {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 5px 20px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .type {
+      display: grid;
+      place-items: center;
+      grid-row: span 2;
+      width: 56px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      color: var(--tone);
+      background: var(--wash);
+      outline: 1px solid color-mix(in srgb, var(--tone) 28%, transparent);
+      outline-offset: -5px;
+      font: 500 23px/1 var(--serif);
+    }
+    .green { --tone: #456644; --wash: #e5ecdc; }
+    .white { --tone: #856837; --wash: #f2ebd7; }
+    .oolong { --tone: #446962; --wash: #dfebe5; }
+    .red { --tone: #a74c3b; --wash: #f3e3da; }
+    .dark { --tone: #705142; --wash: #ede5da; }
+    .flower { --tone: #905469; --wash: #f1e5e4; }
+    .teas h3 {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 22px;
+      line-height: 1.5;
+      letter-spacing: .08em;
+    }
+    .teas h3::after {
+      content: "";
+      flex: 1;
+      border-bottom: 1px dotted #c1c6b8;
+    }
+    .price { font: 600 22px/1.5 var(--serif); }
+    .price small { font: 14px/1.5 system-ui, sans-serif; color: var(--muted); }
+    .teas p {
+      grid-column: 2 / -1;
+      font-size: 14px;
+      letter-spacing: .06em;
+      color: var(--muted);
+    }
+    .sample { text-align: center; font-size: 13px; margin-top: 24px; color: var(--muted); }
+
+    /* 到店及预约信息 */
+    .visit { background: #edf0e7; border-block: 1px solid var(--line); }
+    .visit .wrap { display: grid; grid-template-columns: repeat(3, 1fr); padding-block: 65px; }
+    .visit section { padding-inline: 14%; }
+    .visit section + section { border-left: 1px solid #cbd3c6; }
+    .visit h2 { font-size: 24px; letter-spacing: .12em; margin-bottom: 15px; }
+    .visit p, address { font-style: normal; color: #405649; line-height: 2; }
+    .visit small { color: var(--muted); display: block; margin-top: 8px; }
+    footer .wrap { display: flex; justify-content: space-between; padding-block: 27px; font-size: 14px; color: var(--muted); }
+    .back { gap: 12px; }
+    .back .arrow { transform: rotate(-90deg); }
+
+    @media (min-width: 1888px) {
+      .scenery { right: calc((100% - 1888px) / 2); mask-image: linear-gradient(90deg, transparent, #000 44%, #000 86%, transparent); }
+    }
+    @media (max-width: 1000px) {
+      .wrap { width: 88%; }
+      .teas { column-gap: 5%; }
+      .teas li { column-gap: 14px; }
+      .visit section { padding-inline: 6%; }
+      .scenery { width: 82%; height: 92%; top: auto; }
+      .birds { left: 45%; }
+    }
+    @media (max-width: 760px) {
+      header .wrap { height: 70px; }
+      .brand { font-size: 19px; gap: 8px; }
+      .mark { transform: scale(.83); margin-left: -4px; }
+      nav a:not(.button) { display: none; }
+      nav .button { font-size: 14px; padding-inline: 14px; height: 37px; gap: 9px; }
+      .hero .wrap { min-height: 0; padding-block: 54px min(46vw, 260px); align-items: center; }
+      h1 { font-size: clamp(46px, 13vw, 76px); }
+      .seal { font-size: max(11px, .17em); }
+      .hero p { margin-block: 14px 24px; font-size: clamp(15px, 3.6vw, 19px); letter-spacing: .1em; }
+      .hero .button { height: 42px; font-size: 14px; gap: 14px; padding: 0 19px; }
+      .scenery {
+        width: 127%;
+        height: min(62vw, 365px);
+        mask-image: none;
+      }
+      .sun { left: 79%; top: 4%; }
+      .birds { left: 36%; top: 19%; }
+      #menu { padding-block: 42px 50px; }
+      #menu h2 { font-size: 28px; gap: 14px; }
+      .teas { grid-template-columns: 1fr; margin-top: 12px; }
+      .teas li { padding: 20px 0; column-gap: 12px; }
+      .type { width: 46px; font-size: 20px; }
+      .teas h3, .price { font-size: 19px; gap: 12px; }
+      .teas p { font-size: 13px; letter-spacing: .02em; }
+      .visit .wrap { grid-template-columns: 1fr; padding-block: 10px; }
+      .visit section { padding: 25px 0; }
+      .visit section + section { border-left: 0; border-top: 1px solid #cbd3c6; }
+      .visit h2 { margin-bottom: 6px; font-size: 22px; }
+      .visit p, address { font-size: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .button { transition: none; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header>
+    <div class="wrap">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>山间茶事</a>
+      <nav aria-label="主导航">
+        <a href="#menu">茶单</a>
+        <a href="#hours">营业时间</a>
+        <a href="#address">茶馆地址</a>
+        <a class="button" href="#reserve">预约茶席<span class="arrow" aria-hidden="true"></span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="scenery" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="ridge far"></div>
+        <div class="ridge middle"></div>
+        <div class="ridge shore"></div>
+        <div class="birds"><i></i><i></i><i></i></div>
+        <div class="grove">
+          <i class="pine"></i><i class="pine"></i><i class="pine"></i><i class="pine"></i>
+          <i class="pine"></i><i class="pine"></i><i class="pine"></i>
+        </div>
+        <div class="pavilion"></div>
+        <div class="ridge near"></div>
+        <div class="mist"></div>
+        <div class="grove foreground">
+          <i class="pine"></i><i class="pine"></i><i class="pine"></i><i class="pine"></i>
+          <i class="pine"></i><i class="pine"></i><i class="pine"></i>
+        </div>
+        <div class="ridge front"></div>
+      </div>
+      <div class="wrap">
+        <h1 id="title">山间茶事<span class="seal" aria-hidden="true">茶馆</span></h1>
+        <p>择一席山色，慢饮一壶好茶。</p>
+        <a class="button" href="#menu">浏览茶单<span class="arrow" aria-hidden="true"></span></a>
+      </div>
+    </section>
+
+    <!-- 上线前请核对茶品、产地和价格，确认后移除示例说明。 -->
+    <section id="menu" class="wrap" aria-labelledby="menu-title">
+      <h2 id="menu-title">山间茶单</h2>
+      <ul class="teas">
+        <li>
+          <span class="type green" aria-label="绿茶">绿</span>
+          <h3>西湖龙井</h3>
+          <span class="price">¥ 68 <small>/ 壶</small></span>
+          <p>浙江杭州 · 豆香清鲜，回甘悠长</p>
+        </li>
+        <li>
+          <span class="type white" aria-label="白茶">白</span>
+          <h3>白毫银针</h3>
+          <span class="price">¥ 88 <small>/ 壶</small></span>
+          <p>福建福鼎 · 毫香清雅，茶汤柔甜</p>
+        </li>
+        <li>
+          <span class="type oolong" aria-label="青茶">青</span>
+          <h3>武夷肉桂</h3>
+          <span class="price">¥ 98 <small>/ 壶</small></span>
+          <p>福建武夷山 · 桂皮香浓，岩韵醇厚</p>
+        </li>
+        <li>
+          <span class="type red" aria-label="红茶">红</span>
+          <h3>祁门红茶</h3>
+          <span class="price">¥ 58 <small>/ 壶</small></span>
+          <p>安徽祁门 · 蜜香细腻，入口甘润</p>
+        </li>
+        <li>
+          <span class="type dark" aria-label="黑茶">黑</span>
+          <h3>普洱熟茶</h3>
+          <span class="price">¥ 78 <small>/ 壶</small></span>
+          <p>云南勐海 · 陈香温和，绵滑醇厚</p>
+        </li>
+        <li>
+          <span class="type flower" aria-label="花茶">花</span>
+          <h3>茉莉银毫</h3>
+          <span class="price">¥ 48 <small>/ 壶</small></span>
+          <p>福建福州 · 茉莉花香，鲜灵爽口</p>
+        </li>
+      </ul>
+      <p class="sample">以上茶品与价格为示例，正式茶单待公布。</p>
+    </section>
+
+    <!-- 到店信息和预约方式待店方确认。 -->
+    <div class="visit">
+      <div class="wrap">
+        <section id="hours">
+          <h2>营业时间</h2>
+          <p>周二至周日　10:00–19:00<br>每周一休息</p>
+          <small>示例时间，待确认</small>
+        </section>
+        <section id="address">
+          <h2>茶馆地址</h2>
+          <address>详细地址待公布</address>
+          <small>到店前请先确认位置。</small>
+        </section>
+        <section id="reserve">
+          <h2>预约茶席</h2>
+          <p>电话或微信预约<br>联系方式待公布</p>
+          <small>预约时请告知日期、时间和人数。</small>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 山间茶事</span>
+      <a class="back" href="#top">回到顶部<span class="arrow" aria-hidden="true"></span></a>
+    </div>
+  </footer>
+</body>
+</html>

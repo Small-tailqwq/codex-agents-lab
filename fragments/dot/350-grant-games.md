@@ -2,7 +2,7 @@
 id: grant-games
 title: 示例：AI 自己玩的单机游戏
 scene: auth
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: off
 evidence: in-use
 kind: grant

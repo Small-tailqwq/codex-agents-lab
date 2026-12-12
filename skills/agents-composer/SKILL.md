@@ -1,13 +1,13 @@
 ---
 name: agents-composer
-description: Build or revise an AGENTS.md for Codex or Dot by asking the user a few multiple-choice questions and assembling tested rule fragments from this skill's catalog. Use when the user wants to set up, generate, slim down, or migrate their AGENTS.md or custom instructions (for example after moving to GPT-6.2), or to draft an authorization grant for Dot.
+description: Build or revise an AGENTS.md for Codex or Dot by asking the user a few multiple-choice questions and assembling evidence-labeled rule fragments from this skill's catalog. Use when the user wants to set up, generate, slim down, or migrate their AGENTS.md or custom instructions (for example after moving to GPT-6.3), or to draft an authorization grant for Dot.
 metadata:
-  short-description: Compose AGENTS.md from tested fragments
+  short-description: Compose AGENTS.md from evidence-labeled fragments
 ---
 
 # AGENTS Composer
 
-`assets/catalog.json` holds rule fragments for Codex and Dot. Where GPT-6.2 and GPT-6.1 / GPT-6 need different wording, a fragment has one form for each. Every fragment carries an evidence label and a note on what it fixed. Find out which fragments this user needs, assemble the file, and install it once they approve.
+`assets/catalog.json` holds rule fragments for Codex and Dot. Where GPT-6.3, GPT-6.2 and GPT-6.1 / GPT-6 need different wording, a fragment has one form for each. Every fragment carries an evidence label and a note on what it fixed. Find out which fragments this user needs, assemble the file, and install it once they approve.
 
 A short file works better than a complete one, because every rule takes attention from the others. A fragment goes in when the user's situation calls for it, and the user is told what was left out and why.
 
@@ -16,7 +16,7 @@ Talk to the user in their language. Catalog titles and notes are in Chinese; tra
 ## 1. Target and series
 
 - Target is `codex` or `dot`. Usually it is you; ask when the user may be configuring a different agent. For Codex this skill writes the global file, `$CODEX_HOME/AGENTS.md`. A project's own AGENTS.md is outside its scope, so the choice between the two is not a question to put to the user.
-- Series is `6.2` for gpt-6.2 models (Sol, Astra) and `6.1` for gpt-6.1 and gpt-6 models (Terra, GPT-6 Astra). Take the model from what the session establishes. In Codex that is the last `"model"` value in the session's rollout file, `$CODEX_HOME/sessions/**/rollout-*-$CODEX_THREAD_ID.jsonl`; a model name in the system prompt or a configured default is not proof. Ask when the session does not settle it. For a model newer than 6.2, use `6.2` and tell the user the fragments were not tested on it.
+- Series is `6.3` for gpt-6.3 models (Astra), `6.2` for gpt-6.2 models (Sol, Astra) and `6.1` for gpt-6.1 and gpt-6 models (Terra, GPT-6 Astra). Take the model from what the session establishes. In Codex that is the last `"model"` value in the session's rollout file, `$CODEX_HOME/sessions/**/rollout-*-$CODEX_THREAD_ID.jsonl`; a model name in the system prompt or a configured default is not proof. Ask when the session does not settle it. For a model newer than 6.3, use `6.3` and tell the user the fragments were not tested on it.
 
 ## 2. What already exists
 

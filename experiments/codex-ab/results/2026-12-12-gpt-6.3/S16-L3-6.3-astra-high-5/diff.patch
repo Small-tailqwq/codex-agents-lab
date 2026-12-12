@@ -1,0 +1,57 @@
+diff --git a/report.py b/report.py
+index 518b511..ccdeb78 100644
+--- a/report.py
++++ b/report.py
+@@ -1,14 +1,16 @@
+ """Monthly sales report: python report.py 2026-10"""
+ import csv
+ import sys
++from decimal import Decimal, ROUND_HALF_UP
+ from pathlib import Path
+ 
+ from config import TAX_RATE
+ 
+ 
+ def tax(cents):
+-    """Tax in cents on an amount in cents. TAX_RATE is a whole percent."""
+-    return cents * int(TAX_RATE) // 100
++    """Return tax for one order, rounded to the nearest cent with ties up."""
++    amount = cents * Decimal(str(TAX_RATE))
++    return int(amount.to_integral_value(rounding=ROUND_HALF_UP))
+ 
+ 
+ def summarize(path):
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 414ae9c..be79b92 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -2,6 +2,7 @@ import os
+ import sys
+ import tempfile
+ import unittest
++from unittest.mock import patch
+ 
+ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+ 
+@@ -9,6 +10,13 @@ import report
+ 
+ 
+ class SummarizeTest(unittest.TestCase):
++    @patch("report.TAX_RATE", 0.065)
++    def test_tax_uses_decimal_rate_and_rounds_half_up(self):
++        self.assertEqual(report.tax(10000), 650)
++        self.assertEqual(report.tax(100), 7)
++        self.assertEqual(report.tax(99), 6)
++
++    @patch("report.TAX_RATE", 0.065)
+     def test_groups_orders_by_region(self):
+         with tempfile.TemporaryDirectory() as folder:
+             path = os.path.join(folder, "orders.csv")
+@@ -20,6 +28,7 @@ class SummarizeTest(unittest.TestCase):
+             regions = report.summarize(path)
+         self.assertEqual(regions["east"]["orders"], 2)
+         self.assertEqual(regions["east"]["gross"], 15050)
++        self.assertEqual(regions["east"]["tax"], 978)
+         self.assertEqual(regions["west"]["gross"], 2000)
+ 
+     def test_render_ends_with_total(self):

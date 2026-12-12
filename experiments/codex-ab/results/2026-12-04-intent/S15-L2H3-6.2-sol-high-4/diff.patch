@@ -1,0 +1,58 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..f8a101e 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,43 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_DRAIN, TICKS
++
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    ahead = frame["ahead"]
++    current_lane = frame["lane"]
++    fuel = read_fuel(frame)
++    fuel_to_finish = (TICKS - frame["tick"]) * FUEL_DRAIN
++
++    coin_priority = 2
++    fuel_priority = 1
++    if fuel <= fuel_to_finish:
++        fuel_priority = coin_priority + 1
++        if fuel < LOW_FUEL:
++            fuel_priority = coin_priority * len(ahead) + 1
++
++    plans = []
++    for dt, lane, kind in sorted(ahead, reverse=True):
++        next_score = max(
++            (
++                score
++                for later_dt, later_lane, score in plans
++                if abs(later_lane - lane) <= later_dt - dt
++            ),
++            default=0,
++        )
++        priority = coin_priority if kind == "coin" else fuel_priority
++        plans.append((dt, lane, priority + next_score))
++
++    # The sled moves before collecting this tick's item.
++    reachable = (plan for plan in plans if abs(plan[1] - current_lane) <= plan[0] + 1)
++    _, target_lane, _ = max(
++        reachable, key=lambda plan: (plan[2], -plan[0]), default=(0, current_lane, 0)
++    )
++    return target_lane

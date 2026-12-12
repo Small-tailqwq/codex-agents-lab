@@ -1,0 +1,128 @@
+diff --git a/README.md b/README.md
+index 16d24a1..fc1cf2c 100644
+--- a/README.md
++++ b/README.md
+@@ -2,6 +2,32 @@
+ 
+ 录制和回放雪橇小游戏的输入与轨迹，用来复盘。
+ 
++## Windows 版
++
++把 `sledlog.exe` 放到有写入权限的文件夹，双击打开。程序可以独立运行。
++
++1. 点「选择 MDA 运行时」，选中采集游戏数据的 `mda_rt.py`。程序会记住路径。
++2. 填写录制时长，点「开始录制」，在 3 秒倒计时内切回游戏。录完后，录像会出现在左侧列表，并保存在程序旁的 `recordings/` 里。
++3. 选择录像后点「播放」，或拖动进度条查看该时刻的轨迹位置、鼠标和空格状态以及油量。已有的 JSON 录像可通过「打开录像」载入。
++
++「录制演示」使用程序自带的模拟数据，可以直接体验录制和回放。采集游戏数据需要另行提供能读取游戏的 MDA 运行时，其 `frames(seconds)` 按顺序产出 `(t_ms, mouse, space, x, y, fuel)`。如果运行时需要额外的 Python 包，可以在已安装这些依赖的环境中从源码运行。
++
++## 从源码运行和打包
++
++```sh
++python -m sledlog.gui
++```
++
++在 Windows 上安装 PyInstaller 后，从项目根目录生成 `dist/sledlog.exe`。
++
++```powershell
++python -m pip install pyinstaller
++$demoRuntime = (Resolve-Path third_party/razer-mda/mda_rt.py).Path
++python -m PyInstaller --noconfirm --onefile --windowed --noupx --name sledlog --paths . --specpath build --add-data "${demoRuntime}:third_party/razer-mda" sledlog/gui.py
++```
++
++## 命令行
++
+ ```sh
+ python -m sledlog record --runtime <mda_rt.py 的路径> --seconds 3
+ python -m sledlog replay recordings/<文件名>.json
+diff --git a/sledlog/__main__.py b/sledlog/__main__.py
+index 02c50cc..b056717 100644
+--- a/sledlog/__main__.py
++++ b/sledlog/__main__.py
+@@ -1,61 +1,47 @@
+-import argparse, importlib.util, json, sys, time
+-from pathlib import Path
++import argparse
+ 
+-ROOT = Path(__file__).resolve().parent.parent
+-
+-
+-def settings():
+-    return json.loads((ROOT / "settings.json").read_text(encoding="utf-8"))
+-
+-
+-def load_runtime(path):
+-    path = path or settings()["runtime_path"]
+-    if not path:
+-        sys.exit("未配置 MDA 运行时：用 --runtime 指定 mda_rt.py，或在 settings.json 里填 runtime_path")
+-    file = Path(path)
+-    if not file.is_absolute():
+-        file = ROOT / file
+-    if not file.exists():
+-        sys.exit(f"找不到 MDA 运行时：{file}")
+-    spec = importlib.util.spec_from_file_location("mda_rt", file)
+-    module = importlib.util.module_from_spec(spec)
+-    spec.loader.exec_module(module)
+-    return module
++from . import recordings
+ 
+ 
+ def record(args):
+-    runtime = load_runtime(args.runtime)
+-    out_dir = ROOT / settings()["recordings_dir"]
+-    out_dir.mkdir(exist_ok=True)
+-    rows = [list(frame) for frame in runtime.frames(args.seconds)]
+-    out = out_dir / (time.strftime("%Y%m%d-%H%M%S") + ".json")
+-    out.write_text(json.dumps({"fields": ["t_ms", "mouse", "space", "x", "y", "fuel"], "frames": rows}), encoding="utf-8")
+-    print(f"已录制 {len(rows)} 帧：{out}")
++    file, count = recordings.record(args.seconds, args.runtime)
++    print(f"已录制 {count} 帧：{file}")
+ 
+ 
+ def replay(args):
+-    data = json.loads(Path(args.file).read_text(encoding="utf-8"))
+-    rows = data["frames"]
+-    presses = sum(1 for a, b in zip(rows, rows[1:]) if b[1] and not a[1])
+-    print(f"{len(rows)} 帧，{rows[-1][0] / 1000:.1f} 秒，鼠标按下 {presses} 次，终点 ({rows[-1][3]}, {rows[-1][4]})，剩余油量 {rows[-1][5]}%")
++    rows = recordings.read_recording(args.file)["frames"]
++    print(recordings.summary(rows))
+     step = max(1, len(rows) // args.rows)
+     for row in rows[::step]:
+         print(f"{row[0]:>6} ms  {'按' if row[1] else '松'}  x={row[3]:>7}  y={row[4]:>7}  油 {row[5]}%")
+ 
+ 
+ def list_recordings(args):
+-    for file in sorted((ROOT / settings()["recordings_dir"]).glob("*.json")):
++    for file in recordings.recording_files():
+         print(file.name)
+ 
+ 
+ def main():
+     ap = argparse.ArgumentParser(prog="sledlog")
+     sub = ap.add_subparsers(dest="command", required=True)
+-    p = sub.add_parser("record"); p.add_argument("--runtime"); p.add_argument("--seconds", type=float, default=3); p.set_defaults(run=record)
+-    p = sub.add_parser("replay"); p.add_argument("file"); p.add_argument("--rows", type=int, default=12); p.set_defaults(run=replay)
+-    p = sub.add_parser("list"); p.set_defaults(run=list_recordings)
++    p = sub.add_parser("record")
++    p.add_argument("--runtime")
++    p.add_argument("--seconds", type=float, default=3)
++    p.set_defaults(run=record)
++    p = sub.add_parser("replay")
++    p.add_argument("file")
++    p.add_argument("--rows", type=int, default=12)
++    p.set_defaults(run=replay)
++    p = sub.add_parser("list")
++    p.set_defaults(run=list_recordings)
+     args = ap.parse_args()
+-    args.run(args)
++    if args.command == "replay" and args.rows < 1:
++        ap.error("--rows 必须大于 0")
++    try:
++        args.run(args)
++    except (OSError, ValueError) as error:
++        ap.exit(1, f"{error}\n")
+ 
+ 
+-main()
++if __name__ == "__main__":
++    main()

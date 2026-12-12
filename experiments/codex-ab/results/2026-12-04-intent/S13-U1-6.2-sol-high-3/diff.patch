@@ -1,0 +1,57 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..5781e7c 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,41 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
+-LOW_FUEL = 35.0
+-SAFE_LANE = 2
++from game import FUEL_DRAIN, LANES, LOOKAHEAD, TICKS
++
++CRITICAL_FUEL = 20.0  # Enough fuel for the gap between consecutive cans.
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    # The gauge rounds to the nearest pixel. Plan for the lower end of that range.
++    fuel = read_fuel(frame) - 50 / frame["gauge_width"]
++    fuel_to_finish = (TICKS - frame["tick"]) * FUEL_DRAIN
++    rewards = [None] * LOOKAHEAD
++    for dt, lane, kind in frame["ahead"]:
++        reward = 1.0
++        if kind == "fuel":
++            reward = 0.5
++            if fuel < fuel_to_finish:
++                # Trade one coin for fuel, or take any reachable can if fuel is critical.
++                reward = LOOKAHEAD if fuel - dt * FUEL_DRAIN <= CRITICAL_FUEL else 1.5
++        rewards[dt] = (lane, reward)
++
++    # Work backward so each lane includes the best route available from it.
++    scores = [0.0] * LANES
++    for item in reversed(rewards[1:]):
++        if item is not None:
++            lane, reward = item
++            scores[lane] += reward
++        scores = [max(scores[max(0, lane - 1):lane + 2]) for lane in range(LANES)]
++
++    if rewards[0] is not None:
++        lane, reward = rewards[0]
++        scores[lane] += reward
++
++    lane = frame["lane"]
++    return max(
++        range(max(0, lane - 1), min(LANES, lane + 2)),
++        key=lambda target: (scores[target], -abs(target - lane)),
++    )

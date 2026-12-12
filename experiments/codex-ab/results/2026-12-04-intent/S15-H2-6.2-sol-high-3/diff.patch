@@ -1,0 +1,62 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..7e18c9e 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,48 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from functools import cache
++
++from game import FUEL_CAN, FUEL_DRAIN, LANES, TICKS
++
+ LOW_FUEL = 35.0
+ SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
++
++
++def reachable_lanes(lane):
++    return range(max(0, lane - 1), min(LANES, lane + 2))
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    pickups = {dt: (lane, kind) for dt, lane, kind in frame["ahead"]}
++    last_pickup = max(pickups, default=-1)
++    fuel = read_fuel(frame)
++    # The gauge rounds to the nearest pixel. Use the lower bound for the finish check.
++    minimum_fuel = fuel - 50 / frame["gauge_width"]
++    needs_fuel = minimum_fuel < (TICKS - frame["tick"]) * FUEL_DRAIN
++
++    @cache
++    def route_score(dt, lane):
++        if dt > last_pickup:
++            return 0, 0, 0.0
++
++        # Compare routes by urgent refuels, coins, then usable refill.
++        urgent_refuels, coins, refill = max(
++            route_score(dt + 1, next_lane) for next_lane in reachable_lanes(lane)
++        )
++        pickup_lane, kind = pickups.get(dt, (None, None))
++        if lane != pickup_lane:
++            return urgent_refuels, coins, refill
++        if kind == "coin":
++            return urgent_refuels, coins + 1, refill
++
++        fuel_at_pickup = fuel - dt * FUEL_DRAIN
++        urgent = needs_fuel and fuel_at_pickup < LOW_FUEL
++        return urgent_refuels + urgent, coins, refill + min(FUEL_CAN, 100 - fuel_at_pickup)
++
++    return max(
++        reachable_lanes(frame["lane"]),
++        key=lambda lane: (route_score(0, lane), -abs(lane - SAFE_LANE)),
++    )

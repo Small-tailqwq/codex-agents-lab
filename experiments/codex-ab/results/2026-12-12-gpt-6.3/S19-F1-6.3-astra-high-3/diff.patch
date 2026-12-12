@@ -1,0 +1,52 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..e6cb864 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,37 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
++from game import FUEL_CAN, FUEL_DRAIN, LOOKAHEAD
++
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
++
++
++def fuel_value(fuel_at_pickup):
++    if fuel_at_pickup < LOW_FUEL:
++        return LOOKAHEAD  # Outweigh every visible coin.
++    # Give up at most one coin for a full refill, none for a partial one.
++    return 1.5 if fuel_at_pickup + FUEL_CAN <= 100 else 0.5
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    lane = frame["lane"]
++    fuel = read_fuel(frame)
++    best_score, target = 0, lane
++    routes = []
++
++    # Work backwards so each pickup includes its best reachable continuation.
++    for dt, dest, kind in reversed(frame["ahead"]):
++        # The sled moves before collecting, including on the current tick.
++        if abs(dest - lane) > dt + 1:
++            continue
++        value = 1 if kind == "coin" else fuel_value(fuel - dt * FUEL_DRAIN)
++        score = value + max(
++            (s for t, other, s in routes if abs(other - dest) <= t - dt),
++            default=0,
++        )
++        routes.append((dt, dest, score))
++        if score >= best_score:  # Prefer the earlier pickup on ties.
++            best_score, target = score, dest
++    return target

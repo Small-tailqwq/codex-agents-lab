@@ -2,7 +2,7 @@
 id: corrections
 title: 被纠正或收到转发意见时先核实
 scene: talk
-series: 6.2
+series: 6.3, 6.2
 default: on
 evidence: derived
 group: # Communication

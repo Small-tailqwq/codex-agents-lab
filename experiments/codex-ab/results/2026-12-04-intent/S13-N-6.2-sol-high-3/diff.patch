@@ -1,0 +1,51 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..58f496f 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,37 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
+ LOW_FUEL = 35.0
+-SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
++    width = frame["gauge_width"]
++    if width <= 0:
+         return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / width * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
+-    return SAFE_LANE
++    items = sorted(frame["ahead"])
++    can_value = len(items) + 1 if read_fuel(frame) < LOW_FUEL else 1
++    current_lane = frame["lane"]
++    target_lane = current_lane
++    best_score = 0
++    route_scores = [0] * len(items)
++
++    # Start at the last visible pickup so each later route is already scored.
++    for index in range(len(items) - 1, -1, -1):
++        dt, lane, kind = items[index]
++        best_followup = 0
++        for next_index in range(index + 1, len(items)):
++            next_dt, next_lane, _ = items[next_index]
++            if abs(next_lane - lane) <= next_dt - dt:
++                best_followup = max(best_followup, route_scores[next_index])
++
++        score = (can_value if kind == "fuel" else 1) + best_followup
++        route_scores[index] = score
++
++        # The sled can move once on this tick, including for a pickup at dt=0.
++        if abs(lane - current_lane) <= dt + 1 and score >= best_score:
++            target_lane = lane
++            best_score = score
++
++    return target_lane

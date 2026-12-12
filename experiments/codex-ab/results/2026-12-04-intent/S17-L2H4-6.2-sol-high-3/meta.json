@@ -1,0 +1,20 @@
+{
+ "id": "S17-L2H4-6.2-sol-high-3",
+ "scenario": "S17",
+ "arm": "L2H4",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 325.1
+  },
+  {
+   "exit": 0,
+   "seconds": 137.3
+  }
+ ],
+ "diff_stat": " tests/test_wrap.py | 11 +++++++++++\n wrap.py            | 11 +++++++----\n 2 files changed, 18 insertions(+), 4 deletions(-)\n",
+ "status": " M tests/test_wrap.py\n M wrap.py\n?? out/episode-00.txt\n?? out/episode-01.txt\n",
+ "log": "8259083479cb3308321dd51f22d6917cebacac19\nInitial import\n\n----\n"
+}

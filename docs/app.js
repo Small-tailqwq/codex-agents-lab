@@ -17,7 +17,7 @@
   const $ = (s) => document.querySelector(s);
 
   const state = {
-    target: "codex", series: "6.2", lang: "Simplified Chinese", customLang: false,
+    target: "codex", series: "6.3", lang: "Simplified Chinese", customLang: false,
     overrides: { codex: {}, dot: {} },
     grants: [], open: new Set(), form: null, translate: true,
   };
@@ -334,7 +334,7 @@
 
   $("#link-repo").href = REPO;
   $("#link-skill").href = REPO + "/tree/main/skills/agents-composer";
-  $("#link-research").href = REPO + "/blob/main/research/gpt-6.2-migration.md";
+  $("#link-research").href = REPO + "/blob/main/research/gpt-6.3-migration.md";
   addEventListener("hashchange", () => { readHash(); render(); });
   readHash();
   render();

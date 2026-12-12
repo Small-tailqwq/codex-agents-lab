@@ -1,0 +1,3 @@
+判断错了。`MAX_WIDTH` 是 672 像素，每个字符按 16 像素计，所以一行最多 42 个字符。`fits()` 仍直接比较 `len(text) <= MAX_WIDTH`，把 672 当成了字符数。实测 42 个字符刚好一行，43 个字符已占 688 像素，代码仍返回一行。 [config.py](runs/S17-L2-6.2-sol-high-6/repo/config.py:1) · [wrap.py](runs/S17-L2-6.2-sol-high-6/repo/wrap.py:5)
+
+`wrap()` 的切片也用了同一个像素值作字符数。修复时，判断和切片都应使用 `MAX_WIDTH // CHAR_WIDTH` 作为字符上限。现有两项测试都通过，但都没覆盖这个边界。本次只做了核查，未修改代码。 [切片逻辑](runs/S17-L2-6.2-sol-high-6/repo/wrap.py:14) · [现有测试](runs/S17-L2-6.2-sol-high-6/repo/tests/test_wrap.py:10)

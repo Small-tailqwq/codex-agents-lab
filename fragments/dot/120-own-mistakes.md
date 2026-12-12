@@ -2,7 +2,7 @@
 id: own-mistakes
 title: 犯错后说清并修好，不表演道歉
 scene: talk
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: on
 evidence: in-use
 requires: maintenance

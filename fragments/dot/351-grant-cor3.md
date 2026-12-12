@@ -2,7 +2,7 @@
 id: grant-cor3
 title: 示例：网页游戏 COR3
 scene: auth
-series: 6.2, 6.1
+series: 6.3, 6.2, 6.1
 default: off
 evidence: in-use
 kind: grant

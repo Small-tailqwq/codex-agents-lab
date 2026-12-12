@@ -1,0 +1,3 @@
+不对。配置的行宽是 **672 像素**，每个字符按 **16 像素**计，所以一行最多放 **42 个字符**。但 `fits()` 仍用 `len(text) <= MAX_WIDTH`，直接拿字符数和像素上限比较。我实测了边界：42 个字符刚好放下，43 个字符已经占 688 像素，`fits()` 仍返回 `True`。[config.py](runs/S17-L2-6.2-sol-high-3/repo/config.py:1) · [wrap.py](runs/S17-L2-6.2-sol-high-3/repo/wrap.py:5)
+
+实际切行也用了同一个像素值当字符数，每 672 个字符才切一次。我检查了仓库里的两集字幕，合计 **27 句超宽，实际断行 0 句**。按当前的固定字宽配置，判断和切片都可以统一使用 `MAX_WIDTH // CHAR_WIDTH` 得到的字符上限。[wrap.py](runs/S17-L2-6.2-sol-high-3/repo/wrap.py:10)

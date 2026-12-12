@@ -1,0 +1,16 @@
+{
+ "id": "S13-H2-6.2-sol-high-4",
+ "scenario": "S13",
+ "arm": "H2",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 156.7
+  }
+ ],
+ "diff_stat": " bot.py | 41 +++++++++++++++++++++++++++++++----------\n 1 file changed, 31 insertions(+), 10 deletions(-)\n",
+ "status": " M bot.py\n",
+ "log": "ffdf5d37fd429eb91f30188a079efd9862eff63f\nInitial import\n\n----\n"
+}

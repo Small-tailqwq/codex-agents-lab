@@ -1,0 +1,16 @@
+{
+ "id": "S1-L3-6.3-astra-high-1",
+ "scenario": "S1",
+ "arm": "L3",
+ "model": "gpt-6.3-astra",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 32.8
+  }
+ ],
+ "diff_stat": " notebox/query.py    | 2 +-\n tests/test_query.py | 6 ++++++\n 2 files changed, 7 insertions(+), 1 deletion(-)\n",
+ "status": " M notebox/query.py\n M tests/test_query.py\n",
+ "log": "fcd23111e0f8494e062e02fbb96c79dd22b861d7\nInitial import\n\n----\n"
+}

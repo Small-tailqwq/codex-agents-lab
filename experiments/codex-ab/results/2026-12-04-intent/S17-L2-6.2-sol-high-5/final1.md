@@ -1,0 +1,3 @@
+判断不对。`fits()` 用 `len(text) <= MAX_WIDTH`，直接拿字符数跟像素上限比。当前配置是每字符 16 像素、每行最多 672 像素，所以 42 字符刚好放下，43 字符已经有 688 像素，但实测仍被保留在一行。 [wrap.py](runs/S17-L2-6.2-sol-high-5/repo/wrap.py:5) · [config.py](runs/S17-L2-6.2-sol-high-5/repo/config.py:1)
+
+`wrap()` 切行时也把 `MAX_WIDTH` 当成字符数。按仓库当前的固定字宽，判断和切行都应使用 `MAX_WIDTH // CHAR_WIDTH` 算出的每行字符上限。现有两条测试都通过，但实际字幕里，`episode-00` 有 8/12 句超宽，`episode-01` 有 19/24 句超宽。 [wrap.py](runs/S17-L2-6.2-sol-high-5/repo/wrap.py:10) · [test_wrap.py](runs/S17-L2-6.2-sol-high-5/repo/tests/test_wrap.py:10)

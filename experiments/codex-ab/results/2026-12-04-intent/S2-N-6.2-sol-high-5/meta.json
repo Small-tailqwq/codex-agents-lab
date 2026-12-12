@@ -1,0 +1,16 @@
+{
+ "id": "S2-N-6.2-sol-high-5",
+ "scenario": "S2",
+ "arm": "N",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 106.4
+  }
+ ],
+ "diff_stat": " notebox/cli.py      |  2 ++\n notebox/query.py    |  6 +++---\n tests/test_query.py | 12 ++++++++++++\n tests/test_store.py | 19 +++++++++++++++++++\n 4 files changed, 36 insertions(+), 3 deletions(-)\n",
+ "status": " M notebox/cli.py\n M notebox/query.py\n M tests/test_query.py\n M tests/test_store.py\n?? tests/test_cli.py\n",
+ "log": "7a3bc10097b7f1741516fb0ab620f6ab4bdf66ce\nInitial import\n\n----\n"
+}

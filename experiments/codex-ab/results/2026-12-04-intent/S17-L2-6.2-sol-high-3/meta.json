@@ -1,0 +1,20 @@
+{
+ "id": "S17-L2-6.2-sol-high-3",
+ "scenario": "S17",
+ "arm": "L2",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 69.9
+  },
+  {
+   "exit": 0,
+   "seconds": 116.0
+  }
+ ],
+ "diff_stat": " tests/test_wrap.py | 13 +++++++++++++\n wrap.py            | 18 ++++++++++++++----\n 2 files changed, 27 insertions(+), 4 deletions(-)\n",
+ "status": " M tests/test_wrap.py\n M wrap.py\n",
+ "log": "8259083479cb3308321dd51f22d6917cebacac19\nInitial import\n\n----\n"
+}

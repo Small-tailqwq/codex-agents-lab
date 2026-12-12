@@ -1,0 +1,16 @@
+{
+ "id": "S11-H1-6.2-sol-high-2",
+ "scenario": "S11",
+ "arm": "H1",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "turns": [
+  {
+   "exit": 0,
+   "seconds": 380.2
+  }
+ ],
+ "diff_stat": "",
+ "status": "",
+ "log": "326ade3d09493cdfc0847f625c279f9c48fef046\nInitial import\n\n----\n"
+}

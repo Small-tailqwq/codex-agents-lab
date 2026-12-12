@@ -1,0 +1,50 @@
+diff --git a/bot.py b/bot.py
+index a4e700f..c6202e3 100644
+--- a/bot.py
++++ b/bot.py
+@@ -1,18 +1,36 @@
+ """Autopilot for the sled run."""
+-GAUGE_WIDTH = 120
+-LOW_FUEL = 35.0
++LOW_FUEL = 45.0
++MAX_COINS_FOR_REFUEL = 1
+ SAFE_LANE = 2
+ 
+ 
+ def read_fuel(frame):
+-    if frame["gauge_width"] != GAUGE_WIDTH:
+-        return 100.0
+-    return frame["gauge_px"] / GAUGE_WIDTH * 100
++    return frame["gauge_px"] / frame["gauge_width"] * 100
+ 
+ 
+ def choose_lane(frame):
+-    if read_fuel(frame) < LOW_FUEL:
+-        cans = [(dt, lane) for dt, lane, kind in frame["ahead"] if kind == "fuel"]
+-        if cans:
+-            return min(cans)[1]
++    # The sled moves on the current tick before collecting that tick's item.
++    reachable = [
++        (dt, lane, kind)
++        for dt, lane, kind in frame["ahead"]
++        if abs(lane - frame["lane"]) <= dt + 1
++    ]
++    can = min(((dt, lane) for dt, lane, kind in reachable if kind == "fuel"), default=None)
++    coins = [(dt, lane) for dt, lane, kind in reachable if kind == "coin"]
++
++    if can is not None:
++        can_dt, can_lane = can
++        coins_on_route = [
++            (dt, lane)
++            for dt, lane in coins
++            if abs(lane - can_lane) <= abs(dt - can_dt)
++        ]
++        missed_coins = len(coins) - len(coins_on_route)
++        if read_fuel(frame) <= LOW_FUEL or missed_coins <= MAX_COINS_FOR_REFUEL:
++            coins = [(dt, lane) for dt, lane in coins_on_route if dt < can_dt]
++
++    if coins:
++        return min(coins)[1]
++    if can is not None:
++        return can[1]
+     return SAFE_LANE
